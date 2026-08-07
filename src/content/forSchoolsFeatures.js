@@ -1,6 +1,27 @@
 /** 学校向け契約資料 PDF（public 配下に配置） */
 export const SCHOOL_GUIDE_PDF_PATH = '/tsureben-school-guide.pdf';
 
+/** /for-schools の SEO・OGP メタ情報 */
+export const FOR_SCHOOLS_SEO = {
+  title: '連れ勉（TsureBen）| 学校向け 生徒の自学習を「見える化」する学習管理アプリ',
+  description:
+    '中学・高校・塾向けの学習管理アプリ「連れ勉」。生徒の学習計画・学習時間・進捗を教員が見える化し、進路面談の質を高めます。友達と学習をゆるく共有する仕組みで自学習の継続もサポート。年額12万円〜、90日間無料トライアルあり。',
+  keywords:
+    '学校 学習管理システム,塾 生徒管理,自学習 見える化,学習記録アプリ 学校向け,進路指導 ICT,学習計画 アプリ 中学 高校',
+  ogImage: '/logo512.png',
+  canonicalPath: '/for-schools',
+};
+
+/** 導入イメージ（個別の学校名は本人の許諾なく対外的に開示しないため、属性のみで表現） */
+export const FOR_SCHOOLS_FIT = {
+  heading: 'こんな学校・塾におすすめです',
+  items: [
+    '生徒の自学習が「やりっぱなし」になり、面談で具体的な話がしづらいと感じている',
+    '中高一貫校・進学校で、生徒自身のセルフマネジメント力を育てたい',
+    '保護者面談・三者面談の材料となる学習記録を、教員の手作業なしに用意したい',
+  ],
+};
+
 /** 開発の背景（生徒・教員それぞれの課題） */
 export const FOR_SCHOOLS_BACKGROUND = {
   lead:

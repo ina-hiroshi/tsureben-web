@@ -3,6 +3,7 @@ import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import AppLogo from '../components/ui/AppLogo';
 import { PUBLIC_BILLING_PLANS, formatYen } from '../constants/billingPlans';
+import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import {
   FOR_SCHOOLS_BACKGROUND,
   FOR_SCHOOLS_CORE_FEATURES,
@@ -10,8 +11,26 @@ import {
   FOR_SCHOOLS_CAREER_VISION,
   FOR_SCHOOLS_FEATURES,
   FOR_SCHOOLS_ONBOARDING_STEPS,
+  FOR_SCHOOLS_SEO,
+  FOR_SCHOOLS_FIT,
   SCHOOL_GUIDE_PDF_PATH,
 } from '../content/forSchoolsFeatures';
+
+const FOR_SCHOOLS_STRUCTURED_DATA = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: '連れ勉（TsureBen）',
+  applicationCategory: 'EducationalApplication',
+  operatingSystem: 'iOS, Web',
+  description: FOR_SCHOOLS_SEO.description,
+  offers: {
+    '@type': 'AggregateOffer',
+    priceCurrency: 'JPY',
+    lowPrice: '120000',
+    highPrice: '480000',
+    offerCount: '3',
+  },
+};
 
 function FeatureScreenshot({ feature }) {
   const alt = `連れ勉（TsureBen）— ${feature.title}`;
@@ -45,6 +64,15 @@ function FeatureScreenshot({ feature }) {
 }
 
 export default function ForSchoolsPage() {
+  useDocumentMeta({
+    title: FOR_SCHOOLS_SEO.title,
+    description: FOR_SCHOOLS_SEO.description,
+    keywords: FOR_SCHOOLS_SEO.keywords,
+    ogImage: FOR_SCHOOLS_SEO.ogImage,
+    canonicalPath: FOR_SCHOOLS_SEO.canonicalPath,
+    structuredData: FOR_SCHOOLS_STRUCTURED_DATA,
+  });
+
   return (
     <div
       className="min-h-dvh bg-tsure-bg pb-28"
@@ -84,6 +112,23 @@ export default function ForSchoolsPage() {
             からお入りください。
           </p>
         </section>
+
+        <Card>
+          <h2 className="text-lg font-bold text-tsure-primary mb-4">{FOR_SCHOOLS_FIT.heading}</h2>
+          <ul className="space-y-3">
+            {FOR_SCHOOLS_FIT.items.map((item) => (
+              <li key={item} className="flex gap-3 text-sm text-tsure-primary leading-relaxed">
+                <span
+                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-tsure-primary text-tsure-on-primary text-xs font-bold mt-0.5"
+                  aria-hidden
+                >
+                  ✓
+                </span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
 
         <Card>
           <h2 className="text-lg font-bold text-tsure-primary mb-2">開発の背景</h2>
