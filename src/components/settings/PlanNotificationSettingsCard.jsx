@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { updateProfile } from '../../services/firestore/userService';
-import Card from '../ui/Card';
 import FilterSelect from '../ui/FilterSelect';
 import SectionTitle from '../ui/SectionTitle';
 import SectionHelpButton from '../ui/SectionHelpButton';
@@ -113,10 +112,12 @@ export default function PlanNotificationSettingsCard({ email, profile, loadedPro
   if (!showPlanNotificationSettings) return null;
 
   return (
-    <Card className="order-4 lg:order-none border-tsure-primary/30">
+    <section className="order-4 lg:order-none border-t border-tsure-border/50 pt-6">
       <SectionTitle
+        onDark
         action={
           <SectionHelpButton
+            onDark
             ariaLabel="学習計画の通知の説明"
             onClick={() => setHelpId('planNotifications')}
           />
@@ -125,16 +126,16 @@ export default function PlanNotificationSettingsCard({ email, profile, loadedPro
         学習計画の通知
       </SectionTitle>
       {!isIOSNative() ? (
-        <p className="text-sm text-tsure-muted leading-relaxed">
+        <p className="text-sm text-tsure-border leading-relaxed">
           学習計画のリマインダー通知は iPhone / iPad アプリで利用できます。
         </p>
       ) : (
         <>
-          <label className="flex items-center justify-between gap-3 text-sm text-tsure-primary">
+          <label className="flex items-center justify-between gap-3 text-sm text-tsure-on-primary">
             <span>学習計画の開始を通知する</span>
             <input
               type="checkbox"
-              className="h-5 w-5 accent-tsure-primary"
+              className="h-5 w-5 shrink-0 accent-tsure-accent"
               checked={planNotifyEnabled}
               onChange={handlePlanNotifyToggle}
               disabled={savingPlanNotify}
@@ -142,8 +143,10 @@ export default function PlanNotificationSettingsCard({ email, profile, loadedPro
             />
           </label>
           <div className="mt-4">
-            <p className="text-xs text-tsure-muted mb-2">開始何分前に通知するか</p>
+            <p className="text-xs text-tsure-border mb-2">開始何分前に通知するか</p>
             <FilterSelect
+              className="[&_button:disabled]:opacity-100 [&_button:disabled]:bg-tsure-surface"
+              optionsClassName="!shadow-none"
               value={String(planNotifyLeadMinutes)}
               onChange={savePlanNotifyLeadMinutes}
               options={PLAN_NOTIFY_LEAD_SELECT_OPTIONS}
@@ -151,11 +154,11 @@ export default function PlanNotificationSettingsCard({ email, profile, loadedPro
               disabled={!planNotifyEnabled || savingPlanNotify}
             />
           </div>
-          <p className="text-xs text-tsure-muted mt-2">
+          <p className="text-xs text-tsure-border mt-2">
             今日から14日先までの学習計画が対象です
           </p>
         </>
       )}
-    </Card>
+    </section>
   );
 }

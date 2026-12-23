@@ -80,8 +80,8 @@ export default function SettingsPage() {
           </div>
         )}
 
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-6">
-          <div className="contents lg:flex lg:flex-col lg:gap-4 lg:w-[min(100%,360px)] lg:shrink-0">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)] lg:items-start">
+          <div className="contents lg:grid lg:min-w-0 lg:gap-6">
             <ProfileSettingsCard
               email={email}
               profile={profile}

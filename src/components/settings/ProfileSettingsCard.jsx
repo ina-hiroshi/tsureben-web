@@ -3,7 +3,6 @@ import { updateProfile as updateAuthProfile } from 'firebase/auth';
 import { auth } from '../../firebase';
 import { updateProfile } from '../../services/firestore/userService';
 import { canEditSelfRegisteredDisplayName } from '../../utils/accountDeletion';
-import Card from '../ui/Card';
 import Input from '../ui/Input';
 import Button from '../ui/Button';
 import SectionTitle from '../ui/SectionTitle';
@@ -61,10 +60,12 @@ export default function ProfileSettingsCard({ email, profile, loadedProfile, set
   ].filter(Boolean);
 
   return (
-    <Card className="order-1 lg:order-none">
+    <section className="order-1 lg:order-none">
       <SectionTitle
+        onDark
         action={
           <SectionHelpButton
+            onDark
             ariaLabel="プロフィールの説明"
             onClick={() => setHelpId('profile')}
           />
@@ -74,26 +75,26 @@ export default function ProfileSettingsCard({ email, profile, loadedProfile, set
       </SectionTitle>
       <dl className="space-y-2 mb-4">
         {profileDetails.map(({ label, value }) => (
-          <div key={label} className="text-sm">
-            <dt className="text-tsure-muted">{label}</dt>
-            <dd className="text-tsure-primary font-medium break-all">{value}</dd>
+          <div key={label} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 text-sm">
+            <dt className="text-tsure-border">{label}</dt>
+            <dd className="text-tsure-on-primary min-w-0 break-all text-right font-medium">{value}</dd>
           </div>
         ))}
       </dl>
       {canEditDisplayName ? (
         <>
-          <Input label="表示名" value={name} onChange={(e) => setName(e.target.value)} />
-          <Button className="w-full mt-3 lg:w-auto" onClick={handleSaveName} disabled={savingName}>
+          <Input labelClassName="text-tsure-on-primary" label="表示名" value={name} onChange={(e) => setName(e.target.value)} />
+          <Button variant="surface" className="!shadow-none w-full mt-3 lg:w-auto" onClick={handleSaveName} disabled={savingName}>
             {savingName ? '保存中…' : '名前を保存'}
           </Button>
         </>
       ) : (
-        <p className="text-xs text-tsure-muted">
+        <p className="text-xs text-tsure-border">
           {isTeacher
             ? '教員・管理者の表示名は登録時の内容が使われます。'
             : '学校配布アカウントの表示名は変更できません。変更が必要な場合は学校管理者にお問い合わせください。'}
         </p>
       )}
-    </Card>
+    </section>
   );
 }

@@ -5,7 +5,6 @@ import { auth } from '../../firebase';
 import { deleteSelfRegisteredAccount } from '../../services/authApi';
 import { logout } from '../../utils/authSession';
 import { reauthenticateWithApple, isAppleLoginCancelled } from '../../utils/appleAuth';
-import Card from '../ui/Card';
 import Input from '../ui/Input';
 import Button from '../ui/Button';
 import SectionTitle from '../ui/SectionTitle';
@@ -97,11 +96,13 @@ export default function AccountDeletionSettingsCard({ email, canDeleteAccount, i
   return (
     <>
       {(canDeleteAccount || isSchoolProvisionedStudent) && (
-        <Card className="order-6 lg:order-none border-red-200">
+        <section className="order-6 lg:order-none border-t border-tsure-border/50 pt-6">
           <SectionTitle
+            onDark
             action={
               canDeleteAccount ? (
                 <SectionHelpButton
+                  onDark
                   ariaLabel="アカウント削除の説明"
                   onClick={() => setHelpId('deleteAccount')}
                 />
@@ -112,19 +113,19 @@ export default function AccountDeletionSettingsCard({ email, canDeleteAccount, i
           </SectionTitle>
           {canDeleteAccount ? (
             <>
-              <p className="text-sm text-tsure-primary leading-relaxed mb-3">
+              <p className="text-sm text-tsure-on-primary leading-relaxed mb-3">
                 一般ユーザーのアカウントを削除すると、プロフィール・学習計画・記録・連れ勉・フィードバックなどがすべて削除され、取り消せません。
               </p>
-              <Button variant="danger" className="w-full lg:w-auto" onClick={() => setDeleteModalOpen(true)}>
+              <Button variant="danger" className="!shadow-none w-full lg:w-auto" onClick={() => setDeleteModalOpen(true)}>
                 アカウントを削除
               </Button>
             </>
           ) : (
-            <p className="text-sm text-tsure-muted leading-relaxed">
+            <p className="text-sm text-tsure-border leading-relaxed">
               学校から配布されたアカウントは、アプリから削除できません。削除が必要な場合は学校管理者にお問い合わせください。
             </p>
           )}
-        </Card>
+        </section>
       )}
 
       <Modal

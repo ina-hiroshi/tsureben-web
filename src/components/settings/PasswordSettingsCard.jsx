@@ -7,7 +7,6 @@ import {
 import { auth } from '../../firebase';
 import { updateProfile } from '../../services/firestore/userService';
 import { useStudentProfile } from '../../contexts/StudentProfileContext';
-import Card from '../ui/Card';
 import Input from '../ui/Input';
 import Button from '../ui/Button';
 import SectionTitle from '../ui/SectionTitle';
@@ -72,10 +71,12 @@ export default function PasswordSettingsCard({ email, canChangePassword, showMan
   if (!canChangePassword) return null;
 
   return (
-    <Card className="order-5 lg:order-none">
+    <section className="order-5 lg:order-none border-t border-tsure-border/50 pt-6">
       <SectionTitle
+        onDark
         action={
           <SectionHelpButton
+            onDark
             ariaLabel="パスワード変更の説明"
             onClick={() => setHelpId('password')}
           />
@@ -85,6 +86,7 @@ export default function PasswordSettingsCard({ email, canChangePassword, showMan
       </SectionTitle>
       <div className="space-y-3">
         <Input
+          labelClassName="text-tsure-on-primary"
           type="password"
           label="現在のパスワード"
           value={currentPassword}
@@ -92,6 +94,7 @@ export default function PasswordSettingsCard({ email, canChangePassword, showMan
           autoComplete="current-password"
         />
         <Input
+          labelClassName="text-tsure-on-primary"
           type="password"
           label="新しいパスワード"
           value={newPassword}
@@ -101,6 +104,7 @@ export default function PasswordSettingsCard({ email, canChangePassword, showMan
           placeholder={`${MIN_PASSWORD_LENGTH}文字以上`}
         />
         <Input
+          labelClassName="text-tsure-on-primary"
           type="password"
           label="新しいパスワード（確認）"
           value={confirmPassword}
@@ -109,14 +113,15 @@ export default function PasswordSettingsCard({ email, canChangePassword, showMan
           minLength={MIN_PASSWORD_LENGTH}
         />
       </div>
-      <p className="text-xs text-tsure-muted mt-2">{PASSWORD_MIN_LENGTH_MESSAGE}</p>
+      <p className="text-xs text-tsure-border mt-2">{PASSWORD_MIN_LENGTH_MESSAGE}</p>
       <Button
-        className="w-full mt-3 lg:w-auto"
+        variant={showMandatoryPasswordChange ? 'accent' : 'surface'}
+        className="!shadow-none w-full mt-3 lg:w-auto"
         onClick={handlePasswordChange}
         disabled={changingPassword}
       >
         {changingPassword ? '変更中…' : 'パスワードを変更'}
       </Button>
-    </Card>
+    </section>
   );
 }

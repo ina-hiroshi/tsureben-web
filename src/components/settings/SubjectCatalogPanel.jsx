@@ -140,16 +140,16 @@ export default function SubjectCatalogPanel({ email, catalog, onCatalogChange })
 
   return (
     <>
-      <div className="flex flex-wrap gap-2 mb-4">
+      <div className="flex flex-wrap -mr-2 mb-2">
         {subjects.map((subject) => (
           <button
             key={subject}
             type="button"
             onClick={() => setSelectedSubject(subject)}
-            className={`px-3 py-1.5 rounded-full text-sm font-semibold min-h-touch transition ${
+            className={`mr-2 mb-2 px-3 py-1.5 rounded-full text-sm font-semibold min-h-touch min-w-touch transition ${
               activeSubject === subject
-                ? 'bg-tsure-primary text-tsure-on-primary shadow-tsure-chip'
-                : 'bg-white border border-tsure-border text-tsure-primary hover:bg-tsure-surface-hover'
+                ? 'bg-tsure-surface text-tsure-primary'
+                : 'border border-tsure-border/60 text-tsure-on-primary hover:bg-white/10'
             }`}
           >
             {subject}
@@ -159,6 +159,7 @@ export default function SubjectCatalogPanel({ email, catalog, onCatalogChange })
 
       {!hasAnyCatalog && topicNames.length === 0 ? (
         <EmptyState
+          tone="dark"
           icon={BookOpen}
           title="候補がまだありません"
           description="科目や問題集を追加するか、学習記録を追加すると候補が自動で増えます。"
@@ -166,30 +167,28 @@ export default function SubjectCatalogPanel({ email, catalog, onCatalogChange })
         />
       ) : topicNames.length === 0 ? (
         <EmptyState
+          tone="dark"
           icon={BookOpen}
           title={`${activeSubject}の候補がありません`}
           description="科目を追加して、よく使う問題集を登録しましょう。"
           compact
           action={
-            <Button size="sm" onClick={() => openAddModal('topic')}>
+            <Button variant="surface" className="!shadow-none" size="sm" onClick={() => openAddModal('topic')}>
               科目を追加
             </Button>
           }
         />
       ) : (
-        <ul className="space-y-3">
+        <ul className="space-y-6">
           {topicNames.map((topic) => (
-            <li
-              key={topic}
-              className="rounded-xl border border-tsure-border bg-white/60 overflow-hidden"
-            >
-              <div className="flex items-center justify-between gap-2 px-3 py-2.5 bg-tsure-surface-hover/50">
-                <span className="font-semibold text-tsure-primary truncate">{topic}</span>
+            <li key={topic}>
+              <div className="flex items-center justify-between gap-2 border-b border-tsure-border/50 pb-2">
+                <h3 className="min-w-0 break-words font-bold text-tsure-on-primary">{topic}</h3>
                 <div className="flex shrink-0 gap-1">
                   <button
                     type="button"
                     onClick={() => openEditModal('topic', topic)}
-                    className="p-2 rounded-lg text-tsure-muted hover:text-tsure-primary hover:bg-white min-h-touch min-w-touch inline-flex items-center justify-center"
+                    className="p-2 rounded-lg text-tsure-border hover:bg-white/10 min-h-touch min-w-touch inline-flex items-center justify-center"
                     aria-label={`${topic}を編集`}
                   >
                     <AppIcon icon={Pencil} size="sm" />
@@ -197,7 +196,7 @@ export default function SubjectCatalogPanel({ email, catalog, onCatalogChange })
                   <button
                     type="button"
                     onClick={() => handleDeleteTopic(topic)}
-                    className="p-2 rounded-lg text-tsure-muted hover:text-red-700 hover:bg-white min-h-touch min-w-touch inline-flex items-center justify-center"
+                    className="p-2 rounded-lg text-red-300 hover:bg-white/10 min-h-touch min-w-touch inline-flex items-center justify-center"
                     aria-label={`${topic}を削除`}
                   >
                     <AppIcon icon={Trash2} size="sm" />
@@ -205,18 +204,18 @@ export default function SubjectCatalogPanel({ email, catalog, onCatalogChange })
                 </div>
               </div>
               {(topics[topic] || []).length > 0 ? (
-                <ul className="divide-y divide-tsure-border/60">
+                <ul className="divide-y divide-tsure-border/50">
                   {(topics[topic] || []).map((book) => (
                     <li
                       key={book}
-                      className="flex items-center justify-between gap-2 px-3 py-2 pl-6 text-sm text-tsure-primary"
+                      className="flex items-center justify-between gap-2 py-1 text-sm text-tsure-on-primary"
                     >
-                      <span className="truncate">{book}</span>
+                      <span className="min-w-0 break-words">{book}</span>
                       <div className="flex shrink-0 gap-1">
                         <button
                           type="button"
                           onClick={() => openEditModal('book', book, topic)}
-                          className="p-2 rounded-lg text-tsure-muted hover:text-tsure-primary hover:bg-tsure-surface-hover min-h-touch min-w-touch inline-flex items-center justify-center"
+                          className="p-2 rounded-lg text-tsure-border hover:bg-white/10 min-h-touch min-w-touch inline-flex items-center justify-center"
                           aria-label={`${book}を編集`}
                         >
                           <AppIcon icon={Pencil} size="sm" />
@@ -224,7 +223,7 @@ export default function SubjectCatalogPanel({ email, catalog, onCatalogChange })
                         <button
                           type="button"
                           onClick={() => handleDeleteBook(topic, book)}
-                          className="p-2 rounded-lg text-tsure-muted hover:text-red-700 hover:bg-tsure-surface-hover min-h-touch min-w-touch inline-flex items-center justify-center"
+                          className="p-2 rounded-lg text-red-300 hover:bg-white/10 min-h-touch min-w-touch inline-flex items-center justify-center"
                           aria-label={`${book}を削除`}
                         >
                           <AppIcon icon={Trash2} size="sm" />
@@ -234,14 +233,14 @@ export default function SubjectCatalogPanel({ email, catalog, onCatalogChange })
                   ))}
                 </ul>
               ) : (
-                <p className="px-3 py-2 pl-6 text-xs text-tsure-muted">問題集の候補なし</p>
+                <p className="py-3 text-xs text-tsure-border">問題集の候補なし</p>
               )}
-              <div className="px-3 py-2 border-t border-tsure-border/60">
+              <div className="mt-2">
                 <Button
                   type="button"
-                  variant="secondary"
+                  variant="ghost"
                   size="sm"
-                  className="inline-flex items-center gap-1.5"
+                  className="inline-flex items-center gap-1.5 hover:bg-white/10"
                   onClick={() => openAddModal('book', topic)}
                 >
                   <AppIcon icon={Plus} size="sm" />
@@ -256,9 +255,9 @@ export default function SubjectCatalogPanel({ email, catalog, onCatalogChange })
       {topicNames.length > 0 && (
         <Button
           type="button"
-          variant="secondary"
+          variant="surface"
           size="sm"
-          className="mt-4 inline-flex items-center gap-1.5"
+          className="mt-4 !shadow-none inline-flex items-center gap-1.5"
           onClick={() => openAddModal('topic')}
         >
           <AppIcon icon={Plus} size="sm" />
