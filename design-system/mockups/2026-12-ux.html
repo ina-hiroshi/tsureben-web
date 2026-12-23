@@ -21,133 +21,196 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; font-size: 14px; }
+body { margin: 0; font-size: 0.875rem; line-height: 1.5; letter-spacing: 0; }
 h1, h2, h3, p, ul, dl, dd { margin: 0; }
 ul { padding: 0; list-style: none; }
-h1 { font-size: 24px; }
-h2, h3 { font-size: 16px; }
-small { font-size: 12px; }
+h1 { font-size: 1.5rem; }
+h2, h3 { font-size: 1rem; }
+small { font-size: 0.75rem; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; cursor: pointer; }
-:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
-.controls { max-width: 1040px; margin: auto; padding: 24px 16px 16px; }
-.choices, .options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.options label { display: flex; align-items: center; min-height: 44px; gap: 8px; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: -0.1875rem; }
+.controls { max-width: 65rem; margin: auto; padding: 1.5rem 1rem 1rem; }
+.choices, .options { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.options label { display: flex; align-items: center; min-height: 2.75rem; gap: 0.5rem; }
 input { accent-color: var(--accent); }
 .btn, .choices a {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 44px; padding: 8px 16px; border: 1px solid var(--line);
-  border-radius: 12px; background: var(--surface); color: var(--ink); font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 2.75rem; padding: 0.5rem 1rem; border: 1px solid var(--line);
+  border-radius: 0.75rem; background: var(--surface); color: var(--ink); font-weight: 700;
 }
 .choices [aria-current], .btn.primary { background: var(--ink); border-color: var(--ink); color: var(--surface); }
 .btn.accent { background: var(--accent); border-color: var(--accent); }
 .comparison {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 375px));
-  justify-content: center; gap: 32px; padding: 0 8px 32px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 23.4375rem));
+  justify-content: center; gap: 2rem; padding: 0 0.5rem 2rem;
 }
-.frame > h2 { margin-bottom: 8px; }
+.frame > h2 { margin-bottom: 0.5rem; }
 .current { display: block; width: 100%; height: auto; }
 .phone {
-  height: 812px; width: 100%; display: flex; flex-direction: column;
+  position: relative; isolation: isolate; height: 50.75rem; width: 100%; display: flex; flex-direction: column;
   overflow: hidden; background: var(--bg); color: var(--surface);
 }
 .app-header {
-  display: grid; grid-template-columns: 44px 1fr 44px; align-items: center;
-  position: relative; flex: 0 0 69px; padding: 8px 16px;
-  border-bottom: 1px solid rgb(237 227 210 / .18);
+  display: grid; grid-template-columns: 2.75rem 1fr 2.75rem; align-items: center;
+  position: relative; flex: 0 0 4.3125rem; padding: 0.5rem 1rem;
+  z-index: 2; --layer-edge: bottom;
 }
 .brand {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  font: 700 36px/1 "Dancing Script", cursive;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  font: 700 2.25rem/1 "Dancing Script", cursive;
 }
-.brand svg { width: 28px; height: 28px; flex: none; }
-.menu summary { cursor: pointer; display: grid; place-items: center; width: 44px; height: 44px; list-style: none; }
+.brand svg { width: 1.75rem; height: 1.75rem; flex: none; }
+.menu summary { cursor: pointer; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; list-style: none; }
 summary::-webkit-details-marker { display: none; }
-.menu nav { position: absolute; z-index: 1; inset: 100% 0 auto; background: var(--ink); padding: 8px 16px; }
-.menu nav > * { display: flex; align-items: center; min-height: 44px; }
-.viewport { flex: 1; min-height: 0; overflow: auto; padding: 20px 16px 16px; }
+.menu nav { position: absolute; z-index: 1; inset: 100% 0 auto; background: var(--ink); padding: 0.5rem 1rem; }
+.menu nav > * { display: flex; align-items: center; min-height: 2.75rem; }
+.viewport { flex: 1; min-height: 0; overflow: auto; padding: 5.5625rem 1rem 5rem; margin-block: -4.3125rem -4rem; scroll-padding-block: 5.5625rem 5rem; }
 .viewport, .friends { scrollbar-width: none; }
 .viewport::-webkit-scrollbar, .friends::-webkit-scrollbar { display: none; }
-.screen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.page-title { font-size: 20px; }
-.icon { width: 24px; height: 24px; flex: none; }
-.presence h3, .section-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.presence h3 small { color: var(--line); font-size: 14px; font-weight: 400; }
-.friends { display: flex; gap: 12px; overflow-x: auto; margin-top: 12px; }
+.screen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.page-title { font-size: 1.25rem; }
+.icon { width: 1.5rem; height: 1.5rem; flex: none; }
+.presence h3, .section-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.presence h3 small { color: var(--line); font-size: 0.875rem; font-weight: 400; }
+.friends { display: flex; gap: 0.75rem; overflow-x: auto; margin-top: 0.75rem; }
 .friends li {
-  flex: none; display: flex; align-items: center; gap: 8px; height: 44px;
-  padding: 0 12px; border: 1px solid var(--line); border-radius: 16px;
-  background: var(--surface); color: var(--ink);
+  flex: none; display: flex; align-items: center; gap: 0.5rem; height: 2.75rem;
+  padding-inline-end: 0.75rem; border-inline-end: 1px solid var(--line);
 }
-.friends li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
-.friends small { color: var(--muted); line-height: 1.25; }
-.surface { background: var(--surface); color: var(--ink); padding: 16px; border-radius: 16px; border: 1px solid var(--line); }
-.start { width: 100%; min-height: 52px; font-size: 18px; }
+.friends li::before { content: ""; width: 0.375rem; height: 0.375rem; border-radius: 50%; background: var(--muted); }
+.friends small { color: var(--line); }
+.surface { padding-block: 1rem; border-block-start: 1px solid var(--line); }
+.start { width: 100%; min-height: 3.25rem; font-size: 1.125rem; }
 .requests { border-block: 1px solid var(--line); }
-.requests summary, .requests li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
-.requests summary { cursor: pointer; list-style: none; }
-.requests summary span { color: var(--accent); font-weight: 700; }
-.requests li { padding-block: 4px; border-top: 1px solid var(--line); }
-.total { display: flex; align-items: baseline; justify-content: center; gap: 4px; color: var(--muted); font-weight: 700; }
-.total strong { color: var(--ink); font-size: 38px; }
-.total small { margin-left: 8px; font-weight: 400; }
-.breakdown { display: flex; height: 12px; border-radius: 8px; overflow: hidden; margin: 8px 0 12px; }
+.total { display: flex; align-items: baseline; justify-content: center; gap: 0.25rem; color: var(--surface); font-weight: 700; }
+.total strong { color: var(--surface); font-size: 2.375rem; }
+.total small { margin-left: 0.5rem; font-weight: 400; }
+.breakdown { display: flex; height: 0.75rem; border-radius: 0.5rem; overflow: hidden; margin: 0.5rem 0 0.75rem; }
 .math { background: #60a5fa; }
 .japanese { background: #f472b6; }
 .english { background: #c084fc; }
 .science { background: #4ade80; }
 .breakdown .math, .meter .math { width: 60%; }
 .breakdown .japanese, .meter .japanese { width: 40%; }
-.subject-rows li { display: grid; grid-template-columns: 72px 1fr 42px 52px; align-items: center; gap: 8px; min-height: 30px; }
+.subject-rows li { display: grid; grid-template-columns: 4.5rem 1fr 2.625rem 3.25rem; align-items: center; gap: 0.5rem; min-height: 1.875rem; }
 .subject-rows span:last-child, .subject-rows small { text-align: right; }
-.subject-rows small { color: var(--muted); }
-.meter { height: 8px; border-radius: 8px; background: var(--light); }
+.subject-rows small { color: var(--line); }
+.meter { height: 0.5rem; border-radius: 0.5rem; background: var(--light); }
 .meter i { display: block; height: 100%; border-radius: inherit; }
-.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-inline-end: 6px; }
-.section-head a { display: flex; align-items: center; min-height: 44px; }
+.dot { display: inline-block; width: 0.5625rem; height: 0.5625rem; border-radius: 50%; margin-inline-end: 0.375rem; }
+.section-head a { display: flex; align-items: center; min-height: 2.75rem; }
 .entries { border-block: 1px solid var(--line); }
-.entry { display: grid; grid-template-columns: max-content 1fr; align-items: center; gap: 8px; padding: 8px 0; min-height: 58px; }
+.entry { display: grid; grid-template-columns: max-content 1fr; align-items: center; gap: 0.5rem; padding: 0.5rem 0; min-height: 3.625rem; }
 [data-panel="plan"] .entry { grid-template-columns: max-content 1fr auto; }
 .entry + .entry { border-top: 1px solid var(--line); }
 .entry small { display: block; color: var(--line); }
 .entry time { font-weight: 700; }
 .entry-actions { display: flex; }
-.entry-actions button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: transparent; color: var(--surface); }
+.entry-actions button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; background: transparent; color: var(--surface); }
 .entry-actions button:last-child { color: #f49b94; }
-.entry-actions .icon { width: 17px; height: 17px; }
-.timer-controls { display: grid; gap: 12px; max-width: 320px; width: 100%; margin: 8px auto 0; }
+.entry-actions .icon { width: 1.0625rem; height: 1.0625rem; }
+.timer-controls { display: grid; gap: 0.75rem; max-width: 20rem; width: 100%; margin: 0.5rem auto 0; }
 [data-panel="timer-running"] .timer-controls.pair { grid-template-columns: 1fr 1fr; }
-.timer-controls.pair .btn { padding-inline: 8px; }
-.clock { width: 100%; max-width: 320px; aspect-ratio: 1; margin: 8px auto 16px; position: relative; }
+.timer-controls.pair .btn { padding-inline: 0.5rem; }
+.clock { width: 100%; max-width: 20rem; aspect-ratio: 1; margin: 0.5rem auto 1rem; position: relative; }
 .clock svg { display: block; width: 100%; height: 100%; }
-.clock b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 48px; }
+.clock b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 3rem; }
 .timer-plan { justify-self: center; }
-.modes, .dates, .ranges { display: flex; align-items: center; justify-content: center; gap: 6px; }
-.modes span, .dates span, .ranges span { display: inline-grid; place-items: center; min-height: 44px; min-width: 40px; }
+.modes, .dates, .ranges { display: flex; align-items: center; justify-content: center; gap: 0.375rem; }
+.modes span, .dates span, .ranges span { display: inline-grid; place-items: center; min-height: 2.75rem; min-width: 2.5rem; }
 .modes span { color: var(--line); }
-.modes [aria-current] { background: rgb(237 227 210 / .22); color: var(--surface); border-radius: 8px; }
-.dates { margin-bottom: 16px; }
-.dates strong { font-size: 22px; }
-.dates span { font-size: 24px; }
+.modes [aria-current] { background: rgb(237 227 210 / .22); color: var(--surface); border-radius: 0.5rem; }
+.dates { margin-bottom: 1rem; }
+.dates strong { font-size: 1.375rem; }
+.dates span { font-size: 1.5rem; }
 .add { justify-self: end; }
-.ranges span { padding: 0 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--light); font-weight: 700; }
+.ranges span { padding: 0 0.5rem; border: 1px solid var(--line); border-radius: 0.625rem; background: var(--light); font-weight: 700; }
 .ranges [aria-current] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
-.chart-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-.chart-stats dt { color: var(--muted); font-size: 12px; }
-.chart-stats dd { font-size: 16px; font-weight: 700; }
-.average-option { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 8px 0; }
+.chart-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 0.75rem; }
+.chart-stats dt { color: var(--line); font-size: 0.75rem; }
+.chart-stats dd { font-size: 1rem; font-weight: 700; }
+.average-option { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; margin: 0.5rem 0; }
 .charts svg { width: 100%; display: block; }
-.tabs { flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--surface); color: var(--ink); border-top: 1px solid var(--line); }
-.tabs > * { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 64px; font-size: 12px; }
-.tabs .tab-icon { display: grid; place-items: center; width: 44px; height: 32px; border-radius: 16px; }
-.tabs [aria-current] { font-weight: 700; }
-.tabs [aria-current] .tab-icon, .tabs a:hover .tab-icon { background: var(--light); }
-.ad { display: none; flex: 0 0 50px; place-items: center; background: var(--light); color: var(--muted); border-top: 1px solid var(--line); font-size: 12px; }
+.tabs { flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: relative; z-index: 1; --layer-edge: top; }
+.tabs > * { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 4rem; font-size: 0.75rem; }
+.tabs .tab-icon { display: grid; place-items: center; width: 2.75rem; height: 2rem; border-radius: 1rem; }
+.tabs [aria-current] { color: var(--accent); font-weight: 700; }
+.tabs [aria-current] svg { stroke-width: 3.25; }
+.ad { display: none; flex: 0 0 3.125rem; place-items: center; background: var(--light); color: var(--muted); border-top: 1px solid var(--line); font-size: 0.75rem; }
 body:has(#show-ad:checked) .proposal:not([data-screen^="timer"]) .ad { display: grid; }
-.live { display: none; flex: 0 0 44px; align-items: center; justify-content: center; gap: 8px; background: var(--accent); color: var(--ink); }
-body:has(#show-live:checked) .proposal[data-screen="home"] .live { display: flex; }
-.live strong { font-size: 24px; }
-@media (max-width: 899px) { .comparison { grid-template-columns: minmax(0, 375px); } }
+.live { position: absolute; inset: 4.3125rem 0 auto; z-index: 1; min-height: 2.75rem; display: none; flex: 0 0 2.75rem; align-items: center; justify-content: center; gap: 0.5rem; background: var(--accent); color: var(--ink); }
+body:has(#show-live:checked) .proposal[data-screen="home"] .live,
+.proposal[data-running]:not([data-screen^="timer-"]) .live { display: flex; }
+body:has(#show-live:checked) .proposal[data-screen="home"] .viewport,
+.proposal[data-running]:not([data-screen^="timer-"]) .viewport { padding-top: 8.3125rem; scroll-padding-top: 8.3125rem; }
+.live strong { font-size: 1.5rem; }
+@media (max-width: 56.1875rem) { .comparison { grid-template-columns: minmax(0, 23.4375rem); } }
+/* The viewport extends under both bars. Only their overlapping edges fade. */
+.app-header, .tabs { color: var(--surface); }
+.app-header::before, .tabs::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: rgba(75,64,57,.72);
+  -webkit-backdrop-filter: blur(20px) saturate(160%) brightness(.32);
+  backdrop-filter: blur(20px) saturate(160%) brightness(.32);
+  mask-image: linear-gradient(to var(--layer-edge), black calc(100% - .375rem), transparent);
+}
+.clock b, .total strong, .live strong {
+  letter-spacing: -.02em; line-height: 1.05; font-variant-numeric: tabular-nums;
+}
+.requests, #request-list li, .undo {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+}
+.requests, #request-list li { padding-block: .375rem; }
+.friends { padding-inline-end: 1rem; }
+.friends:not(.at-end) { mask-image: linear-gradient(to right, black calc(100% - 1rem), transparent); }
+button, a, summary {
+  touch-action: manipulation;
+  transition: transform 100ms ease-out, filter 100ms ease-out;
+}
+.is-pressed { transform: scale(.97); filter: brightness(.88); }
+.phone { --ad-height: 0rem; }
+body:has(#show-ad:checked) .proposal:not([data-screen^="timer"]) { --ad-height: 3.125rem; }
+.undo {
+  position: absolute; z-index: 3; inset: auto .5rem calc(4rem + var(--ad-height) + .375rem);
+  padding: .375rem .75rem; border: 1px solid var(--line); border-radius: .75rem;
+  background: var(--ink); color: var(--surface);
+}
+.sheet-overlay { position: absolute; inset: 0; z-index: 4; }
+.sheet-backdrop { position: absolute; inset: 0; background: #000; }
+.sheet {
+  position: absolute; inset: auto 0 0; max-height: 90%; overflow: auto;
+  padding: 0 1rem 1rem; border-radius: 1rem 1rem 0 0;
+  background: var(--surface); color: var(--ink);
+}
+.sheet-header { display: flex; align-items: end; gap: .5rem; margin-bottom: .75rem; }
+.sheet-grip { flex: 1; padding: .625rem 0; touch-action: none; user-select: none; cursor: grab; }
+.sheet-grip::before {
+  content: ""; display: block; width: 2rem; height: .25rem; margin: 0 auto .625rem;
+  border-radius: 1rem; background: var(--muted);
+}
+#study-form, #study-form label { display: grid; gap: .375rem; }
+#study-form { gap: .625rem; }
+#study-form input, #study-form textarea {
+  width: 100%; padding: .5rem; border: 1px solid var(--muted);
+  border-radius: .375rem; background: var(--light); color: var(--ink); font: inherit;
+}
+#request-list li + li { border-top: 1px solid var(--line); }
+#request-list small { display: block; }
+@media (prefers-reduced-motion: reduce) {
+  button, a, summary { transition: filter 100ms ease-out; }
+  .is-pressed { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .app-header::before, .tabs::before {
+    background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; mask-image: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .app-header { border-bottom: 2px solid var(--surface); }
+  .tabs { border-top: 2px solid var(--surface); }
+  .sheet { border: 2px solid var(--ink); }
+}
 </style>
 </head>
 <body>
@@ -210,14 +273,10 @@ body:has(#show-live:checked) .proposal[data-screen="home"] .live { display: flex
         </ul>
       </section>
       <a class="btn accent start" href="#timer-idle">学習を始める</a>
-      <details class="requests">
-        <summary><strong>連れ勉の申請 <small>3件</small></strong><span>確認する</span></summary>
-        <ul>
-          <li><strong>鈴木 大輔</strong><button class="btn primary" type="button">承認</button></li>
-          <li><strong>高橋 翔</strong><button class="btn primary" type="button">承認</button></li>
-          <li><strong>伊藤 結衣</strong><button class="btn primary" type="button">承認</button></li>
-        </ul>
-      </details>
+      <div class="requests">
+        <strong>連れ勉の申請 <small id="request-count">3件</small></strong>
+        <button class="btn" id="review-requests" type="button">確認する</button>
+      </div>
       <section class="surface subjects">
         <h3>本日の学習時間</h3>
         <p class="total"><strong>1</strong> 時間 <strong>15</strong> 分</p>
@@ -285,9 +344,9 @@ body:has(#show-live:checked) .proposal[data-screen="home"] .live { display: flex
         </ul>
       </section>
       <section>
-      <div class="clock"><svg viewBox="0 0 280 280" aria-hidden="true"><circle cx="140" cy="140" r="120" fill="none" stroke="currentColor" stroke-width="6" opacity=".30"/><path d="M140 102V20" stroke="var(--accent)" opacity=".26"/><g stroke="currentColor" stroke-width="2" opacity=".45"><line x1="140.00" y1="20.00" x2="140.00" y2="28.00"/><line x1="200.00" y1="36.08" x2="196.00" y2="43.01"/><line x1="243.92" y1="80.00" x2="236.99" y2="84.00"/><line x1="260.00" y1="140.00" x2="252.00" y2="140.00"/><line x1="243.92" y1="200.00" x2="236.99" y2="196.00"/><line x1="200.00" y1="243.92" x2="196.00" y2="236.99"/><line x1="140.00" y1="260.00" x2="140.00" y2="252.00"/><line x1="80.00" y1="243.92" x2="84.00" y2="236.99"/><line x1="36.08" y1="200.00" x2="43.01" y2="196.00"/><line x1="20.00" y1="140.00" x2="28.00" y2="140.00"/><line x1="36.08" y1="80.00" x2="43.01" y2="84.00"/><line x1="80.00" y1="36.08" x2="84.00" y2="43.01"/></g></svg><b>00:00</b>
+      <div class="clock"><svg viewBox="0 0 280 280" aria-hidden="true"><circle cx="140" cy="140" r="120" fill="none" stroke="currentColor" stroke-width="6" opacity=".30"/><g stroke="currentColor" stroke-width="2" opacity=".45"><line x1="140.00" y1="20.00" x2="140.00" y2="28.00"/><line x1="200.00" y1="36.08" x2="196.00" y2="43.01"/><line x1="243.92" y1="80.00" x2="236.99" y2="84.00"/><line x1="260.00" y1="140.00" x2="252.00" y2="140.00"/><line x1="243.92" y1="200.00" x2="236.99" y2="196.00"/><line x1="200.00" y1="243.92" x2="196.00" y2="236.99"/><line x1="140.00" y1="260.00" x2="140.00" y2="252.00"/><line x1="80.00" y1="243.92" x2="84.00" y2="236.99"/><line x1="36.08" y1="200.00" x2="43.01" y2="196.00"/><line x1="20.00" y1="140.00" x2="28.00" y2="140.00"/><line x1="36.08" y1="80.00" x2="43.01" y2="84.00"/><line x1="80.00" y1="36.08" x2="84.00" y2="43.01"/></g></svg><b>00:00</b>
       </div>
-      <div class="timer-controls pair"><a class="btn start " href="#timer-paused"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5v14m6-14v14"/></svg>一時停止</a><a class="btn primary" href="#timer-idle"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>学習終了</a>
+      <div class="timer-controls pair"><a class="btn start " href="#timer-paused"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5v14m6-14v14"/></svg>一時停止</a><button class="btn primary end-study" type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>学習終了</button>
       </div>
       </section><a class="btn timer-plan" href="#plan">今日の計画 <span aria-hidden="true">›</span></a>
       </div>
@@ -308,9 +367,9 @@ body:has(#show-live:checked) .proposal[data-screen="home"] .live { display: flex
         </ul>
       </section>
       <section>
-      <div class="clock"><svg viewBox="0 0 280 280" aria-hidden="true"><circle cx="140" cy="140" r="120" fill="none" stroke="currentColor" stroke-width="6" opacity=".30"/><path d="M140 102V20" stroke="var(--accent)" opacity=".26"/><g stroke="currentColor" stroke-width="2" opacity=".45"><line x1="140.00" y1="20.00" x2="140.00" y2="28.00"/><line x1="200.00" y1="36.08" x2="196.00" y2="43.01"/><line x1="243.92" y1="80.00" x2="236.99" y2="84.00"/><line x1="260.00" y1="140.00" x2="252.00" y2="140.00"/><line x1="243.92" y1="200.00" x2="236.99" y2="196.00"/><line x1="200.00" y1="243.92" x2="196.00" y2="236.99"/><line x1="140.00" y1="260.00" x2="140.00" y2="252.00"/><line x1="80.00" y1="243.92" x2="84.00" y2="236.99"/><line x1="36.08" y1="200.00" x2="43.01" y2="196.00"/><line x1="20.00" y1="140.00" x2="28.00" y2="140.00"/><line x1="36.08" y1="80.00" x2="43.01" y2="84.00"/><line x1="80.00" y1="36.08" x2="84.00" y2="43.01"/></g></svg><b>00:00</b>
+      <div class="clock"><svg viewBox="0 0 280 280" aria-hidden="true"><circle cx="140" cy="140" r="120" fill="none" stroke="currentColor" stroke-width="6" opacity=".30"/><g stroke="currentColor" stroke-width="2" opacity=".45"><line x1="140.00" y1="20.00" x2="140.00" y2="28.00"/><line x1="200.00" y1="36.08" x2="196.00" y2="43.01"/><line x1="243.92" y1="80.00" x2="236.99" y2="84.00"/><line x1="260.00" y1="140.00" x2="252.00" y2="140.00"/><line x1="243.92" y1="200.00" x2="236.99" y2="196.00"/><line x1="200.00" y1="243.92" x2="196.00" y2="236.99"/><line x1="140.00" y1="260.00" x2="140.00" y2="252.00"/><line x1="80.00" y1="243.92" x2="84.00" y2="236.99"/><line x1="36.08" y1="200.00" x2="43.01" y2="196.00"/><line x1="20.00" y1="140.00" x2="28.00" y2="140.00"/><line x1="36.08" y1="80.00" x2="43.01" y2="84.00"/><line x1="80.00" y1="36.08" x2="84.00" y2="43.01"/></g></svg><b>00:00</b>
       </div>
-      <div class="timer-controls pair"><a class="btn start accent" href="#timer-running"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg>再開</a><a class="btn primary" href="#timer-idle"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>学習終了</a>
+      <div class="timer-controls pair"><a class="btn start accent" href="#timer-running"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg>再開</a><button class="btn primary end-study" type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>学習終了</button>
       </div>
       </section><a class="btn timer-plan" href="#plan">今日の計画 <span aria-hidden="true">›</span></a>
       </div>
@@ -375,7 +434,7 @@ body:has(#show-live:checked) .proposal[data-screen="home"] .live { display: flex
         <label class="average-option"><input id="include-zero" type="checkbox" checked>平均に学習時間0分の日を含める</label>
         <svg viewBox="0 0 311 191" role="img" aria-label="12月17日から23日の学習時間の推移">
           <path d="M42 10H309M42 48H309M42 86H309M42 124H309" fill="none" stroke="var(--line)" stroke-dasharray="3 3"/>
-          <path d="M42 10V162H309" fill="none" stroke="var(--muted)"/>
+          <path d="M42 10V162H309" fill="none" stroke="var(--line)"/>
           <g fill="currentColor">
             <rect x="47" y="40" width="28" height="122" rx="4"/>
             <rect x="85" y="129.4" width="28" height="32.6" rx="4"/>
@@ -384,7 +443,7 @@ body:has(#show-live:checked) .proposal[data-screen="home"] .live { display: flex
             <rect x="237" y="15.4" width="28" height="146.6" rx="4"/>
             <rect x="275" y="121.3" width="28" height="40.7" rx="4" fill="var(--accent)"/>
           </g>
-          <path id="average-line" d="M42 94.7H309" fill="none" stroke="var(--muted)" stroke-dasharray="4 4"/>
+          <path id="average-line" d="M42 94.7H309" fill="none" stroke="var(--line)" stroke-dasharray="4 4"/>
           <g fill="currentColor" font-size="12">
             <text x="33" y="14" text-anchor="end">4.7h</text><text x="33" y="52" text-anchor="end">3.5h</text>
             <text x="33" y="90" text-anchor="end">2.3h</text><text x="33" y="128" text-anchor="end">1.2h</text>
@@ -400,31 +459,419 @@ body:has(#show-live:checked) .proposal[data-screen="home"] .live { display: flex
     <nav class="tabs" aria-label="メインナビゲーション"><a href="#home" data-tab="home" aria-current="page"><span class="tab-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-7h6v7"/></svg></span>ホーム</a><a href="#timer-idle" data-tab="timer"><span class="tab-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 12V9m6-2 2-2"/></svg></span>タイマー</a><a href="#plan" data-tab="plan"><span class="tab-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-14 5h4m3 0h3"/></svg></span>計画</a><a href="#record" data-tab="record"><span class="tab-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M8 16v-4m5 4V7m5 9v-6"/></svg></span>記録</a><span><span class="tab-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-4m-3-12a4 4 0 0 1 0 8"/><circle cx="9" cy="7" r="4"/></svg></span>連れ勉</span>
       </nav>
     <div class="ad">広告枠</div>
+    <div class="undo" hidden>
+      <span role="status">計画を削除しました</span>
+      <button class="btn" type="button">元に戻す</button>
+    </div>
+    <div class="sheet-overlay" hidden>
+      <div class="sheet-backdrop"></div>
+      <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+        <header class="sheet-header">
+          <div class="sheet-grip"><h3 id="sheet-title" tabindex="-1"></h3></div>
+          <button class="btn sheet-close" type="button">閉じる</button>
+        </header>
+        <form id="study-form" hidden>
+          <label>教科<input name="subject" required></label>
+          <label>科目<input name="course"></label>
+          <label>問題集<input name="book"></label>
+          <label>内容<textarea name="details"></textarea></label>
+          <button class="btn primary" type="submit">登録する</button>
+        </form>
+        <ul id="request-list" hidden>
+          <li><div><strong>鈴木 大輔</strong><small>桜丘高校 2年</small></div><button class="btn primary" type="button">承認</button></li>
+          <li><div><strong>高橋 翔</strong><small>青葉高校 1年</small></div><button class="btn primary" type="button">承認</button></li>
+          <li><div><strong>伊藤 結衣</strong><small>若葉高校 3年</small></div><button class="btn primary" type="button">承認</button></li>
+        </ul>
+      </section>
+    </div>
   </div>
 </section>
 </main>
 <script>
+  const find = selector => document.querySelector(selector);
   const choices = [...document.querySelectorAll('.choices a')];
-  const proposal = document.querySelector('.proposal');
+  const proposal = find('.proposal');
   const panels = document.querySelectorAll('[data-panel]');
   const tabs = document.querySelectorAll('[data-tab]');
+  const viewport = find('.viewport');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let screenAnimation;
+  let shownScreen;
+
+  let elapsed = 0;
+  let startedAt = null;
+  const elapsedMs = () => elapsed + (startedAt === null ? 0 : performance.now() - startedAt);
+  const clocks = [...document.querySelectorAll('.clock b, .live strong')];
+  const sectors = [...document.querySelectorAll('.clock svg')].map(svg => {
+    const path = document.createElementNS(svg.namespaceURI, 'path');
+    path.setAttribute('fill', 'var(--accent)');
+    path.setAttribute('opacity', '.26');
+    svg.firstElementChild.after(path);
+    return path;
+  });
+
+  function drawClock() {
+    const seconds = Math.floor(elapsedMs() / 1000);
+    const time = [Math.floor(seconds / 60), seconds % 60]
+      .map(number => String(number).padStart(2, '0')).join(':');
+    const angle = (elapsedMs() % 3600000) / 3600000 * 2 * Math.PI;
+    const wedge = `M140 140V20 A120 120 0 ${angle > Math.PI ? 1 : 0} 1 ${140 + 120 * Math.sin(angle)} ${140 - 120 * Math.cos(angle)}Z`;
+    for (const clock of clocks) {
+      clock.textContent = clock.closest('[data-panel="timer-idle"]') ? '00:00' : time;
+    }
+    sectors.slice(1).forEach(path => path.setAttribute('d', wedge));
+  }
+
+  function setRunning(running) {
+    if (running && startedAt === null) startedAt = performance.now();
+    if (!running) {
+      elapsed = elapsedMs();
+      startedAt = null;
+    }
+    proposal.toggleAttribute('data-running', running);
+    drawClock();
+  }
 
   function selectScreen() {
     const selected = choices.find(link => link.hash === location.hash) ?? choices[0];
     const screen = selected.hash.slice(1);
+    if (screen === shownScreen) return;
+    if (screen === 'timer-running') setRunning(true);
+    if (screen === 'timer-paused') setRunning(false);
+    shownScreen = screen;
     const tab = screen.startsWith('timer-') ? 'timer' : screen;
-    for (const link of choices) link.removeAttribute('aria-current');
-    selected.setAttribute('aria-current', 'page');
-    for (const link of tabs) {
-      link.removeAttribute('aria-current');
-      if (link.dataset.tab === tab) link.setAttribute('aria-current', 'page');
+    for (const link of [...choices, ...tabs]) {
+      if (link === selected || link.dataset.tab === tab) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
     }
-    document.querySelector('#live-option').hidden = screen !== 'home';
+    find('#live-option').hidden = screen !== 'home';
     proposal.dataset.screen = screen;
-    proposal.querySelector('.menu').open = false;
-    proposal.querySelector('.viewport').scrollTop = 0;
+    find('.menu').open = false;
     for (const panel of panels) panel.hidden = panel.dataset.panel !== screen;
+    viewport.scrollTop = 0;
+    screenAnimation?.cancel();
+    if (!reducedMotion.matches) {
+      screenAnimation = find(`.screen[data-panel="${screen}"]`).animate(
+        [{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' }
+      );
+    }
   }
+
+  function navigate(screen) {
+    location.hash = screen;
+    selectScreen();
+  }
+
+  find('[data-tab="timer"]').addEventListener('click', event => {
+    event.preventDefault();
+    navigate(startedAt !== null ? 'timer-running' : elapsed ? 'timer-paused' : 'timer-idle');
+  });
+  window.addEventListener('hashchange', selectScreen);
+  setInterval(drawClock, 100);
+
+  let press;
+  let cancelled;
+  const controlAt = event => document.elementFromPoint(event.clientX, event.clientY)
+    ?.closest('button, a, summary');
+
+  document.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    const control = event.target.closest('button, a, summary');
+    if (!control) return;
+    cancelled = null;
+    press = { control, id: event.pointerId, outside: false };
+    control.classList.add('is-pressed');
+  });
+
+  document.addEventListener('pointermove', event => {
+    if (press?.id !== event.pointerId || controlAt(event) === press.control) return;
+    press.outside = true;
+    press.control.classList.remove('is-pressed');
+  });
+
+  function finishPress(event) {
+    if (press?.id !== event.pointerId) return;
+    const { control, outside } = press;
+    control.classList.remove('is-pressed');
+    if (outside || event.type === 'pointercancel' || controlAt(event) !== control) cancelled = control;
+    press = null;
+  }
+
+  document.addEventListener('pointerup', finishPress);
+  document.addEventListener('pointercancel', finishPress);
+  document.addEventListener('click', event => {
+    if (!event.detail || !cancelled?.contains(event.target)) return;
+    cancelled = null;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+
+  document.querySelectorAll('.friends').forEach(list => {
+    list.addEventListener('scroll', () => {
+      list.classList.toggle('at-end', list.scrollLeft + list.clientWidth >= list.scrollWidth - 1);
+    });
+  });
+
+  const overlay = find('.sheet-overlay');
+  const backdrop = find('.sheet-backdrop');
+  const sheet = find('.sheet');
+  const title = find('#sheet-title');
+  const grip = find('.sheet-grip');
+  const closeButton = find('.sheet-close');
+  const form = find('#study-form');
+  const requests = find('#request-list');
+  const background = [...proposal.children].filter(element => element !== overlay);
+  const comparisonBackground = [find('.controls'), find('.comparison .frame:first-child')];
+  let restoreFocus;
+  let position = 0;
+  let velocity = 0;
+  let frame;
+  let fade;
+  let closing = false;
+  let drag;
+
+  function paintSheet() {
+    sheet.style.transform = `translateY(${position}px)`;
+    backdrop.style.opacity = .48 * (1 - Math.min(1, Math.max(0, position / sheet.offsetHeight)));
+  }
+
+  function finishClose() {
+    closing = false;
+    overlay.hidden = true;
+    for (const element of [...background, ...comparisonBackground]) element.inert = false;
+    (restoreFocus?.closest('[hidden]') ? viewport : restoreFocus)?.focus();
+  }
+
+  function animateSheet(close, damping = 1) {
+    closing = close;
+    cancelAnimationFrame(frame);
+    fade?.cancel();
+    if (reducedMotion.matches) {
+      sheet.style.transform = '';
+      backdrop.style.opacity = .48;
+      fade = overlay.animate(close ? [{ opacity: 1 }, { opacity: 0 }] :
+        [{ opacity: 0 }, { opacity: 1 }], { duration: 200, fill: 'forwards' });
+      if (close) fade.onfinish = finishClose;
+      return;
+    }
+
+    const target = close ? sheet.offsetHeight : 0;
+    const frequency = 2 * Math.PI / .35;
+    let last = performance.now();
+    function tick(now) {
+      const dt = Math.max(0, Math.min(.032, (now - last) / 1000)) / 4;
+      last = now;
+      for (let step = 0; step < 4; step++) {
+        velocity += (-(frequency ** 2) * (position - target) - 2 * damping * frequency * velocity) * dt;
+        position += velocity * dt;
+      }
+      if (Math.abs(position - target) < .4 && Math.abs(velocity) < 4) {
+        position = target;
+        velocity = 0;
+        paintSheet();
+        if (closing) finishClose();
+        return;
+      }
+      paintSheet();
+      frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  function openSheet(content, heading, trigger) {
+    restoreFocus = trigger;
+    title.textContent = heading;
+    form.hidden = content !== form;
+    requests.hidden = content !== requests;
+    overlay.hidden = false;
+    for (const element of [...background, ...comparisonBackground]) element.inert = true;
+    position = sheet.offsetHeight;
+    velocity = 0;
+    if (!reducedMotion.matches) paintSheet();
+    title.focus({ preventScroll: true });
+    animateSheet(false);
+  }
+
+  function closeSheet() {
+    if (closing || overlay.hidden) return;
+    if (drag) {
+      const { id } = drag;
+      drag = null;
+      if (grip.hasPointerCapture(id)) grip.releasePointerCapture(id);
+    }
+    animateSheet(true);
+  }
+
+  backdrop.addEventListener('click', closeSheet);
+  closeButton.addEventListener('click', closeSheet);
+  overlay.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeSheet();
+    }
+    if (event.key !== 'Tab') return;
+    const focusable = [...sheet.querySelectorAll('button, input, textarea')]
+      .filter(control => !control.closest('[hidden]'));
+    const index = focusable.indexOf(document.activeElement);
+    if (index >= 0 && (event.shiftKey ? index > 0 : index < focusable.length - 1)) return;
+    event.preventDefault();
+    focusable.at(event.shiftKey ? -1 : 0).focus();
+  });
+
+  grip.addEventListener('pointerdown', event => {
+    if (reducedMotion.matches || !event.isPrimary || event.button !== 0 || drag) return;
+    grip.setPointerCapture(event.pointerId);
+    cancelAnimationFrame(frame);
+    drag = { id: event.pointerId, start: event.clientY, origin: position,
+      time: event.timeStamp, moving: false };
+  });
+
+  grip.addEventListener('pointermove', event => {
+    if (drag?.id !== event.pointerId) return;
+    const distance = event.clientY - drag.start;
+    if (!drag.moving && Math.abs(distance) < 10) return;
+    const raw = drag.origin + distance;
+    const next = raw < 0 ? raw / (1 + Math.abs(raw) / 48) : raw;
+    velocity = (next - position) * 1000 / Math.max(1, event.timeStamp - drag.time);
+    drag.time = event.timeStamp;
+    drag.moving = true;
+    position = next;
+    paintSheet();
+  });
+
+  function releaseSheet(event) {
+    if (drag?.id !== event.pointerId) return;
+    const { moving, time } = drag;
+    drag = null;
+    if (!moving || event.type !== 'pointerup') {
+      animateSheet(closing);
+      return;
+    }
+    if (event.timeStamp - time > 80) velocity = 0;
+    const projected = position + velocity / 1000 * .998 / (1 - .998);
+    animateSheet(projected > sheet.offsetHeight / 2, .8);
+  }
+
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    grip.addEventListener(type, releaseSheet);
+  }
+
+  find('#review-requests').addEventListener('click', event => {
+    openSheet(requests, '連れ勉の申請', event.currentTarget);
+  });
+  requests.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || closing) return;
+    const row = button.closest('li');
+    const next = row.nextElementSibling ?? row.previousElementSibling;
+    row.remove();
+    find('#request-count').textContent = `${requests.children.length}件`;
+    if (next) next.querySelector('button').focus();
+    else {
+      find('.requests').hidden = true;
+      restoreFocus = find('[data-panel="home"] .start');
+      closeSheet();
+    }
+  });
+
+  document.querySelectorAll('.end-study').forEach(button => {
+    button.addEventListener('click', () => {
+      setRunning(false);
+      navigate('timer-paused');
+      openSheet(form, '学習内容を登録', find('[data-panel="timer-paused"] .end-study'));
+    });
+  });
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (closing) return;
+    const data = new FormData(form);
+    const entry = document.createElement('li');
+    entry.className = 'entry';
+    const time = document.createElement('time');
+    time.textContent = find('[data-panel="timer-paused"] .clock b').textContent;
+    const description = document.createElement('div');
+    const heading = document.createElement('strong');
+    heading.textContent = [data.get('subject'), data.get('course')].filter(Boolean).join(' / ');
+    const details = document.createElement('small');
+    details.textContent = [data.get('book'), data.get('details')].filter(Boolean).join(' / ');
+    description.append(heading, details);
+    entry.append(time, description);
+    let registered = find('#registered-studies');
+    if (!registered) {
+      registered = document.createElement('ul');
+      registered.id = 'registered-studies';
+      registered.className = 'entries';
+      find('[data-panel="record"] .add').before(registered);
+    }
+    registered.prepend(entry);
+    form.reset();
+    elapsed = 0;
+    setRunning(false);
+    navigate('timer-idle');
+    restoreFocus = find('[data-panel="timer-idle"] .start');
+    closeSheet();
+  });
+
+  const undo = find('.undo');
+  const undoButton = undo.querySelector('button');
+  const planRows = [...document.querySelectorAll('[data-panel="plan"] .entry')];
+  const homeRows = [...document.querySelectorAll('.screen[data-panel="home"] .entry')];
+  let deleted = [];
+  let undoTimeout;
+  let undoTouched = false;
+  let undoHovered = false;
+
+  function scheduleUndo() {
+    clearTimeout(undoTimeout);
+    if (undoTouched || undoHovered || undo.contains(document.activeElement)) return;
+    undoTimeout = setTimeout(() => {
+      deleted = [];
+      undo.hidden = true;
+    }, 5000);
+  }
+
+  planRows.forEach((row, index) => {
+    const button = row.querySelector('.entry-actions button:last-child');
+    button.addEventListener('click', () => {
+      deleted.push({ row, home: homeRows[index], button });
+      row.hidden = homeRows[index].hidden = true;
+      undo.hidden = false;
+      const next = planRows.find((item, i) => i > index && !item.hidden)
+        ?? planRows.findLast(item => !item.hidden);
+      (next?.querySelector('.entry-actions button:last-child') ?? find('[data-panel="plan"] .add')).focus();
+      scheduleUndo();
+    });
+  });
+
+  undo.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') undoHovered = true;
+    scheduleUndo();
+  });
+  undo.addEventListener('pointerleave', () => {
+    undoHovered = false;
+    scheduleUndo();
+  });
+  undo.addEventListener('pointerdown', () => {
+    undoTouched = true;
+    scheduleUndo();
+  });
+  for (const type of ['pointerup', 'pointercancel']) {
+    document.addEventListener(type, () => {
+      if (!undoTouched) return;
+      undoTouched = false;
+      scheduleUndo();
+    });
+  }
+  undo.addEventListener('focusin', scheduleUndo);
+  undo.addEventListener('focusout', () => queueMicrotask(scheduleUndo));
+  undoButton.addEventListener('click', () => {
+    const { row, home, button } = deleted.pop();
+    row.hidden = home.hidden = false;
+    if (!deleted.length) undo.hidden = true;
+    (row.closest('[hidden]') ? viewport : button).focus();
+    scheduleUndo();
+  });
 
   document.querySelector('#include-zero').addEventListener('change', event => {
     const includeZero = event.target.checked;
@@ -433,7 +880,6 @@ body:has(#show-live:checked) .proposal[data-screen="home"] .live { display: flex
     document.querySelector('#average-label').setAttribute('y', includeZero ? '109' : '97');
   });
 
-  window.addEventListener('hashchange', selectScreen);
   selectScreen();
 </script>
 </body>
