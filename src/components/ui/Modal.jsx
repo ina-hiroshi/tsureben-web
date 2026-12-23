@@ -1,9 +1,13 @@
+import { useCallback, useId, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import AppIcon from './AppIcon';
+import useDialogFocus from './useDialogFocus';
+import useSheetMotion from './useSheetMotion';
 
 const PANEL_WIDTH = {
-  default: 'sm:max-w-lg',
-  wide: 'sm:max-w-3xl lg:max-w-4xl sm:w-[min(100%,56rem)]',
+  default: 'md:max-w-lg',
+  wide: 'md:max-w-3xl lg:max-w-4xl',
 };
 
 export default function Modal({
@@ -15,48 +19,69 @@ export default function Modal({
   size = 'default',
   showHeaderClose = true,
 }) {
-  if (!open) return null;
+  const titleId = useId();
+  const [retained, setRetained] = useState(null);
+  if (open && (!retained || retained.title !== title || retained.children !== children)) {
+    setRetained({ title, children });
+  }
+  const present = open || retained !== null;
+  const onExited = useCallback(() => setRetained(null), []);
+  const { dialogRef, initialFocusRef } = useDialogFocus({
+    active: present,
+    onEscape: open && showHeaderClose ? onClose : undefined,
+  });
+  const { overlayRef, backdropRef, gripHandlers } = useSheetMotion({
+    open, present, onClose, onExited, draggable: showHeaderClose, dialogRef,
+  });
 
-  const widthClass = PANEL_WIDTH[size] || PANEL_WIDTH.default;
+  if (!present) return null;
 
-  const panelClass = fullScreenMobile
-    ? `fixed inset-0 z-[100] flex flex-col bg-tsure-surface sm:inset-auto sm:relative ${widthClass} sm:mx-auto sm:my-8 sm:rounded-2xl sm:max-h-[90dvh]`
-    : `relative w-full ${widthClass} bg-tsure-surface rounded-2xl max-h-[90dvh] flex flex-col`;
-
-  return (
-    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center">
-      <button
-        type="button"
-        className="absolute inset-0 bg-tsure-overlay backdrop-blur-[1px]"
-        aria-label="閉じる"
-        onClick={onClose}
+  return createPortal(
+    <div ref={overlayRef} className="fixed inset-x-0 top-0 z-[100] flex items-end justify-center overflow-hidden md:items-center md:px-4">
+      <div
+        ref={backdropRef}
+        className="absolute inset-0 touch-none bg-black"
+        onClick={open && showHeaderClose ? onClose : undefined}
+        aria-hidden="true"
       />
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        className={`${panelClass} shadow-tsure-raised overflow-x-hidden`}
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className={`relative flex w-full flex-col overflow-hidden rounded-t-2xl bg-tsure-surface shadow-tsure-raised md:rounded-2xl ${PANEL_WIDTH[size] || PANEL_WIDTH.default} ${fullScreenMobile ? 'h-[min(90dvh,100%)] md:h-auto' : ''}`}
         style={{
-          paddingBottom: 'var(--safe-bottom)',
-          // フルスクリーン表示時はノッチ/ステータスバーと重ならないよう上部にも安全領域を確保
-          ...(fullScreenMobile ? { paddingTop: 'var(--safe-top)' } : null),
+          maxHeight: 'min(90dvh, calc(100% - var(--safe-top, env(safe-area-inset-top, 0px))))',
+          paddingBottom: 'var(--safe-bottom, env(safe-area-inset-bottom, 0px))',
         }}
       >
-        <div className="h-1 bg-tsure-primary shrink-0" />
-        <div className="flex items-center justify-between px-4 py-3 border-b border-tsure-border shrink-0">
-          <h2 className="text-lg font-bold text-tsure-primary">{title}</h2>
+        <header className="flex shrink-0 items-center gap-2 border-b border-tsure-border px-4">
+          <div
+            {...(showHeaderClose ? gripHandlers : {})}
+            className={`flex min-h-touch flex-1 flex-col justify-center py-2 md:py-3 ${showHeaderClose ? 'touch-none select-none md:touch-auto motion-safe:cursor-grab md:cursor-auto' : ''}`}
+          >
+            {showHeaderClose && <span aria-hidden="true" className="mb-2 h-1 w-9 self-center rounded-full bg-tsure-muted md:hidden" />}
+            <h2 id={titleId} ref={initialFocusRef} tabIndex={-1} className="text-lg font-bold text-tsure-primary">
+              {open ? title : retained.title}
+            </h2>
+          </div>
           {showHeaderClose && (
             <button
               type="button"
-              className="min-w-touch min-h-touch flex items-center justify-center rounded-lg hover:bg-tsure-surface-hover text-tsure-primary"
-              onClick={onClose}
+              className="flex min-h-touch min-w-touch items-center justify-center rounded-lg text-tsure-primary hover:bg-tsure-surface-hover"
+              onClick={open ? onClose : undefined}
               aria-label="閉じる"
             >
               <AppIcon icon={X} size="md" />
             </button>
           )}
+        </header>
+        <div data-dialog-content className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
+          {open ? children : retained.children}
         </div>
-        <div className="flex-1 overflow-y-auto p-4">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

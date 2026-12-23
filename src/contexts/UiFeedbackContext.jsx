@@ -18,10 +18,10 @@ export function UiFeedbackProvider({ children }) {
   }, []);
 
   const showToast = useCallback(
-    (message, type = 'info') => {
+    (message, type = 'info', action) => {
       const id = ++toastIdCounter;
-      setToasts((prev) => [...prev, { id, message, type }]);
-      window.setTimeout(() => dismissToast(id), TOAST_DURATION_MS);
+      setToasts((prev) => [...prev, { id, message, type, action }]);
+      if (!action) window.setTimeout(() => dismissToast(id), TOAST_DURATION_MS);
       return id;
     },
     [dismissToast]
@@ -34,6 +34,8 @@ export function UiFeedbackProvider({ children }) {
       error: (message) => showToast(message, 'error'),
       info: (message) => showToast(message, 'info'),
       warning: (message) => showToast(message, 'warning'),
+      action: (message, { actionLabel, onAction, durationMs = 5000 }) =>
+        showToast(message, 'success', { actionLabel, onAction, durationMs }),
     }),
     [showToast]
   );

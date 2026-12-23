@@ -1,3 +1,7 @@
+import { useId } from 'react';
+import { createPortal } from 'react-dom';
+import useDialogFocus from './useDialogFocus';
+
 export default function ConfirmModal({
   title,
   message,
@@ -7,12 +11,14 @@ export default function ConfirmModal({
   onConfirm,
   onCancel,
 }) {
+  const titleId = useId();
+  const { dialogRef, initialFocusRef } = useDialogFocus({ onEscape: onCancel, priority: 110 });
   const confirmClass =
     tone === 'danger'
       ? 'bg-red-700 hover:bg-red-800'
       : 'bg-tsure-primary hover:bg-tsure-muted';
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center p-4"
       style={{
@@ -24,18 +30,21 @@ export default function ConfirmModal({
         type="button"
         className="absolute inset-0 bg-tsure-overlay backdrop-blur-[1px]"
         aria-label="閉じる"
+        tabIndex={-1}
         onClick={onCancel}
       />
       <div
         role="dialog"
         aria-modal="true"
-        aria-labelledby="confirm-modal-title"
+        aria-labelledby={titleId}
+        ref={dialogRef}
+        tabIndex={-1}
         className="relative w-full max-w-md bg-tsure-surface border border-tsure-border rounded-2xl shadow-2xl overflow-hidden"
         style={{ marginBottom: 'var(--safe-bottom)' }}
       >
         <div className="h-1.5 bg-tsure-primary" />
         <div className="p-6">
-          <h2 id="confirm-modal-title" className="text-lg font-bold text-tsure-primary mb-3">
+          <h2 id={titleId} className="text-lg font-bold text-tsure-primary mb-3">
             {title}
           </h2>
           {message && (
@@ -46,6 +55,7 @@ export default function ConfirmModal({
           <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
             <button
               type="button"
+              ref={initialFocusRef}
               onClick={onCancel}
               className="px-4 py-2.5 min-h-touch rounded-xl border border-tsure-border text-tsure-primary hover:bg-tsure-surface-hover font-semibold"
             >
@@ -61,6 +71,7 @@ export default function ConfirmModal({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
