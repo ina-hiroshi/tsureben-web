@@ -111,7 +111,7 @@ summary::-webkit-details-marker { display: none; }
 .section-head a { display: flex; align-items: center; min-height: 2.75rem; }
 .entries { border-block: 1px solid var(--line); }
 .entry { display: grid; grid-template-columns: max-content 1fr; align-items: center; gap: 0.5rem; padding: 0.5rem 0; min-height: 3.625rem; }
-[data-panel="plan"] .entry { grid-template-columns: max-content 1fr auto; }
+:is([data-panel="plan"], #sample-studies) .entry { grid-template-columns: max-content 1fr auto; }
 .entry + .entry { border-top: 1px solid var(--line); }
 .entry[hidden]:first-child + .entry { border-top: 0; }
 .entry small { display: block; color: var(--line); }
@@ -245,10 +245,11 @@ body[data-view="pc"] label:has(#show-ad),
 .pc-sidebar nav, .pc-account { display: grid; gap: 4px; }
 .pc-account { margin-top: auto; }
 .pc-sidebar :is(nav > *, .pc-account > *) {
-  display: flex; align-items: center; min-height: 44px; padding-inline: 12px;
+  display: flex; align-items: center; min-height: 44px; padding-inline: 12px; gap: 12px;
   border-radius: 8px;
 }
-.pc-sidebar [aria-current="page"] { background: #ede3d2; color: var(--ink); font-weight: 700; }
+.pc-sidebar .icon { width: 20px; height: 20px; }
+.pc-sidebar [aria-current="page"] { background: rgb(255 255 255 / .16); color: var(--light); font-weight: 700; }
 .proposal[data-view="pc"] .live { inset: 0 0 auto var(--sidebar-width); }
 .proposal[data-view="pc"] .viewport {
   margin: 0; padding: 32px; scroll-padding-block: 32px;
@@ -268,6 +269,9 @@ body:has(#show-live:checked) .proposal[data-view="pc"][data-screen="home"] .view
 .proposal[data-view="pc"] [data-panel="home"] > .daily-plan {
   padding-top: 16px; border-top: 1px solid var(--line);
 }
+.proposal[data-view="pc"] :is(.subjects > h3, .daily-plan > .section-head, .charts > .section-head) {
+  display: flex; align-items: center; min-height: 2.75rem;
+}
 .proposal[data-view="pc"] .clock { max-width: 360px; }
 .proposal[data-view="pc"] .timer-controls { max-width: 480px; }
 .proposal[data-view="pc"] .timer-controls.pair { grid-template-columns: 1fr 1fr; }
@@ -278,14 +282,23 @@ body:has(#show-live:checked) .proposal[data-view="pc"][data-screen="home"] .view
 .proposal[data-view="pc"] [data-panel="plan"] > :is(.dates, .entries) { grid-column: 1 / -1; }
 .proposal[data-view="pc"] .dates { justify-content: flex-start; gap: 16px; margin: 0; }
 .proposal[data-view="pc"] :is(.dates, .modes) span { display: none; }
-.proposal[data-view="pc"] .modes .btn { padding-inline: 12px; }
-.proposal[data-view="pc"] .modes [aria-pressed="true"] { background: var(--ink); color: var(--light); }
-.proposal[data-view="pc"] [data-panel="plan"] .entry {
+.proposal[data-view="pc"] :is(.modes, .dates) button {
+  min-height: 44px; padding-inline: 12px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--line);
+}
+.proposal[data-view="pc"] .dates button { padding-inline: 0; color: var(--surface); }
+.proposal[data-view="pc"] .modes [aria-pressed="true"] {
+  background: rgb(237 227 210 / .22); color: var(--light); font-weight: 700;
+}
+.proposal[data-view="pc"] :is([data-panel="plan"], #sample-studies) .entry {
   grid-template-columns: 144px minmax(0, 1fr) auto;
 }
-.proposal[data-view="pc"] [data-panel="plan"] .entry > div:first-child { white-space: nowrap; }
-.proposal[data-view="pc"] [data-panel="plan"] .entry > div:nth-child(2) {
+.proposal[data-view="pc"] :is([data-panel="plan"], #sample-studies) .entry > div:first-child { white-space: nowrap; }
+.proposal[data-view="pc"] :is([data-panel="plan"], #sample-studies) .entry > div:nth-child(2) {
   display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: center;
+}
+.proposal[data-view="mobile"][data-screen="record"] .viewport {
+  padding-bottom: 6rem; scroll-padding-bottom: 6rem;
 }
 .proposal[data-view="pc"] .charts svg { max-width: 360px; margin-inline: auto; }
 .proposal[data-view="pc"] #registered-studies { order: 1; }
@@ -306,11 +319,22 @@ body[data-view="pc"] :is(.primary, .view-options [aria-pressed="true"]):hover {
   background-color: var(--bg); color: var(--light);
 }
 .proposal[data-view="pc"] :is(.pc-sidebar a, .entry-actions button):hover { background-color: #ffffff26; }
-.proposal[data-view="pc"] .pc-sidebar [aria-current]:hover { background-color: var(--light); }
+.proposal[data-view="pc"] .pc-sidebar [aria-current]:hover { background-color: rgb(255 255 255 / .16); }
 .proposal[data-view="pc"] .viewport a:not(.btn):hover { color: var(--accent); }
 body[data-view="pc"] .is-pressed { transform: none; filter: none; }
 body[data-view="pc"] :is(button, .btn, .choices a).is-pressed { transform: scale(.97); }
 body[data-view="pc"] .start.is-pressed { transform: scale(.99); }
+@media (min-width: 1000px) {
+  .controls {
+    display: flex; flex-wrap: wrap; align-items: center;
+    gap: 4px 16px; padding-block: 8px;
+  }
+  .controls :is(.view-options, .choices, .options) { margin-top: 0; }
+  .controls .choices { flex-basis: 100%; }
+  .controls .options { order: -1; margin-inline-start: auto; }
+  .controls h1, .controls .view-options { order: -2; }
+  .controls :is(.btn, .choices a) { padding-inline: 12px; }
+}
 @media (prefers-reduced-motion: reduce) {
   body[data-view="pc"] :is(button, a) { transition: background-color 150ms ease, color 150ms ease; }
   body[data-view="pc"] :is(button, a).is-pressed { transform: none; }
@@ -361,17 +385,17 @@ body[data-view="pc"] .start.is-pressed { transform: scale(.99); }
         </svg>
       </a>
       <nav aria-label="メインナビゲーション">
-        <a href="#home" data-tab="home">ホーム</a>
-        <a href="#timer-idle" data-tab="timer">学習タイマー</a>
-        <a href="#plan" data-tab="plan">学習計画</a>
-        <a href="#record" data-tab="record">学習記録</a>
-        <span>連れ勉</span>
-        <span>設定</span>
-        <span>先生からのコメント</span>
+        <a href="#home" data-tab="home"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-7h6v7"/></svg>ホーム</a>
+        <a href="#timer-idle" data-tab="timer"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 12V9m6-2 2-2"/></svg>学習タイマー</a>
+        <a href="#plan" data-tab="plan"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-14 5h4m3 0h3"/></svg>学習計画</a>
+        <a href="#record" data-tab="record"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M8 16v-4m5 4V7m5 9v-6"/></svg>学習記録</a>
+        <span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-4m-3-12a4 4 0 0 1 0 8"/><circle cx="9" cy="7" r="4"/></svg>連れ勉</span>
+        <span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10 2h4l1 3 2 1 3-1 2 4-2 2v2l2 2-2 4-3-1-2 1-1 3h-4l-1-3-2-1-3 1-2-4 2-2v-2L2 9l2-4 3 1 2-1z"/></svg>設定</span>
+        <span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>先生からのコメント</span>
       </nav>
       <div class="pc-account">
-        <span>みなと さん</span>
-        <span>ログアウト</span>
+        <span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10 2h4l1 3 2 1 3-1 2 4-2 2v2l2 2-2 4-3-1-2 1-1 3h-4l-1-3-2-1-3 1-2-4 2-2v-2L2 9l2-4 3 1 2-1z"/></svg>みなと さん</span>
+        <span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m5-13 5 5-5 5m5-5H8"/></svg>ログアウト</span>
       </div>
     </aside>
     <header class="app-header">
@@ -509,12 +533,9 @@ body[data-view="pc"] .start.is-pressed { transform: scale(.99); }
       <div class="section-head">
         <h3 class="page-title">学習計画</h3>
         <div class="modes" aria-label="表示単位"><span aria-current="true">日</span><span>週</span><span>月</span>
-          <button class="btn pc-only" type="button" data-period="day" aria-pressed="true">日</button>
-          <button class="btn pc-only" type="button" data-period="week" aria-pressed="false">週</button>
-          <button class="btn pc-only" type="button" data-period="month" aria-pressed="false">月</button>
         </div>
       </div>
-      <div class="dates"><span aria-hidden="true">‹</span><strong>12月23日(水)</strong><span aria-hidden="true">›</span><button class="btn pc-only" type="button" data-day="-1">前の日</button><button class="btn pc-only" type="button" data-day="1">次の日</button></div>
+      <div class="dates"></div>
       <button class="btn add" type="button">＋ 計画を追加</button>
       <ul class="entries">
         <li class="entry">
@@ -547,12 +568,9 @@ body[data-view="pc"] .start.is-pressed { transform: scale(.99); }
       <div class="section-head">
         <h3 class="page-title">学習記録</h3>
         <div class="modes" aria-label="表示単位"><span aria-current="true">日</span><span>週</span><span>月</span>
-          <button class="btn pc-only" type="button" data-period="day" aria-pressed="true">日</button>
-          <button class="btn pc-only" type="button" data-period="week" aria-pressed="false">週</button>
-          <button class="btn pc-only" type="button" data-period="month" aria-pressed="false">月</button>
         </div>
       </div>
-      <div class="dates"><span aria-hidden="true">‹</span><strong>12月23日(水)</strong><span aria-hidden="true">›</span></div>
+      <div class="dates"></div>
       <section class="surface subjects">
         <h3>教科別の学習時間</h3>
         <p class="total"><strong>1</strong> 時間 <strong>15</strong> 分 <small>（合計）</small></p>
@@ -594,13 +612,22 @@ body[data-view="pc"] .start.is-pressed { transform: scale(.99); }
         </svg>
       </section>
       <button class="btn add" type="button">＋ 計測漏れを追加</button>
-      <ul class="entries pc-only" id="sample-studies">
+      <ul class="entries" id="sample-studies">
         <li class="entry">
-          <div><strong>30分</strong><small>17:10開始</small></div>
-          <div><strong>国語 / 現代文</strong><small>現代文を中心に予習</small></div>
+          <div><strong>30分</strong><small><time>17:10</time>開始</small></div>
+          <div><strong><i class="dot japanese"></i>国語 / 現代文</strong><small>現代文を中心に予習</small></div>
+          <div class="entry-actions">
+            <button type="button" aria-label="国語 / 現代文の記録を編集"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15l-1 5Z"/></svg></button>
+            <button type="button" aria-label="国語 / 現代文の記録を削除"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2m4 0-1 14H6L5 6m5 4v6m4-6v6"/></svg></button>
+          </div>
         </li>
         <li class="entry">
-          <strong>45分</strong><div><strong>数学 / 三角比</strong></div>
+          <div><strong>45分</strong><small><time>16:00</time>開始</small></div>
+          <div><strong><i class="dot math"></i>数学 / 三角比</strong><small>三角比の復習</small></div>
+          <div class="entry-actions">
+            <button type="button" aria-label="数学 / 三角比の記録を編集"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15l-1 5Z"/></svg></button>
+            <button type="button" aria-label="数学 / 三角比の記録を削除"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2m4 0-1 14H6L5 6m5 4v6m4-6v6"/></svg></button>
+          </div>
         </li>
       </ul>
       </div>
@@ -636,6 +663,14 @@ body[data-view="pc"] .start.is-pressed { transform: scale(.99); }
   </div>
 </section>
 </main>
+<template id="period-buttons">
+  <button class="pc-only" type="button" data-period="day" aria-pressed="true">日</button>
+  <button class="pc-only" type="button" data-period="week" aria-pressed="false">週</button>
+  <button class="pc-only" type="button" data-period="month" aria-pressed="false">月</button>
+</template>
+<template id="date-navigation">
+  <div class="dates"><button class="pc-only" type="button" data-day="-1">‹ 前の日</button><span aria-hidden="true">‹</span><strong>12月23日(水)</strong><span aria-hidden="true">›</span><button class="pc-only" type="button" data-day="1">次の日 ›</button></div>
+</template>
 <script>
   const find = selector => document.querySelector(selector);
   const choices = [...document.querySelectorAll('.choices a')];
@@ -690,11 +725,13 @@ body[data-view="pc"] .start.is-pressed { transform: scale(.99); }
   });
   new ResizeObserver(fitPreview).observe(comparison);
   const sampleDate = new Date(2026, 11, 23);
-  const dayLabel = new Intl.DateTimeFormat('ja-JP', { month: 'numeric', day: 'numeric', weekday: 'short' });
+  const weekdayLabel = new Intl.DateTimeFormat('ja-JP', { weekday: 'short' });
   const shortDate = new Intl.DateTimeFormat('ja-JP', { month: 'numeric', day: 'numeric' });
   const monthLabel = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'long' });
 
   const updateDates = [...document.querySelectorAll('.screen:has(.modes)')].map(screen => {
+    screen.querySelector('.modes').append(find('#period-buttons').content.cloneNode(true));
+    screen.querySelector('.dates').replaceWith(find('#date-navigation').content.cloneNode(true));
     const date = new Date(sampleDate);
     const label = screen.querySelector('.dates strong');
     const mobileLabel = label.textContent;
@@ -716,16 +753,17 @@ body[data-view="pc"] .start.is-pressed { transform: scale(.99); }
         last.setMonth(date.getMonth() + 1, 0);
       }
       const labels = {
-        day: dayLabel.format(date),
+        day: `${date.getMonth() + 1}月${date.getDate()}日(${weekdayLabel.format(date)})`,
         week: `${shortDate.format(first)}〜${shortDate.format(last)}`,
         month: monthLabel.format(date),
       };
       label.textContent = pc ? labels[period] : mobileLabel;
-      if (plan) screen.querySelector('.entries').hidden = pc && (sampleDate < first || sampleDate > last);
+      const sampleList = screen.querySelector(plan ? '.entries' : '#sample-studies');
+      sampleList.hidden = pc && (sampleDate < first || sampleDate > last);
       for (const button of periods) button.setAttribute('aria-pressed', button.dataset.period === period);
       for (const button of dayButtons) {
         const unit = { day: '日', week: '週', month: '月' }[period];
-        button.textContent = `${button.dataset.day === '-1' ? '前' : '次'}の${unit}`;
+        button.textContent = button.dataset.day === '-1' ? `‹ 前の${unit}` : `次の${unit} ›`;
       }
     }
 
@@ -1277,18 +1315,29 @@ body[data-view="pc"] .start.is-pressed { transform: scale(.99); }
     }, 5000);
   }
 
-  planRows.forEach((row, index) => {
-    const button = row.querySelector('.entry-actions button:last-child');
-    button.addEventListener('click', () => {
-      deleted.push({ row, home: homeRows[index], button });
-      row.hidden = homeRows[index].hidden = true;
-      undo.hidden = false;
-      const next = planRows.find((item, i) => i > index && !item.hidden)
-        ?? planRows.findLast(item => !item.hidden);
-      (next?.querySelector('.entry-actions button:last-child') ?? find('[data-panel="plan"] .add')).focus();
-      scheduleUndo();
+  const undoMessage = undo.querySelector('[role="status"]');
+
+  function bindDelete(rows, panel, message, linkedRows = []) {
+    rows.forEach((row, index) => {
+      const button = row.querySelector('.entry-actions button:last-child');
+      button.addEventListener('click', () => {
+        const linkedRow = linkedRows[index];
+        deleted.push({ row, linkedRow, button, message });
+        row.hidden = true;
+        if (linkedRow) linkedRow.hidden = true;
+        undoMessage.textContent = message;
+        undo.hidden = false;
+        const next = rows.find((item, i) => i > index && !item.hidden)
+          ?? rows.findLast(item => !item.hidden);
+        (next?.querySelector('.entry-actions button:last-child') ?? panel.querySelector('.add')).focus();
+        scheduleUndo();
+      });
     });
-  });
+  }
+
+  bindDelete(planRows, find('.screen[data-panel="plan"]'), '計画を削除しました', homeRows);
+  bindDelete([...document.querySelectorAll('#sample-studies .entry')],
+    find('.screen[data-panel="record"]'), '記録を削除しました');
 
   undo.addEventListener('pointerenter', event => {
     if (event.pointerType === 'mouse') undoHovered = true;
@@ -1312,9 +1361,11 @@ body[data-view="pc"] .start.is-pressed { transform: scale(.99); }
   undo.addEventListener('focusin', scheduleUndo);
   undo.addEventListener('focusout', () => queueMicrotask(scheduleUndo));
   undoButton.addEventListener('click', () => {
-    const { row, home, button } = deleted.pop();
-    row.hidden = home.hidden = false;
-    if (!deleted.length) undo.hidden = true;
+    const { row, linkedRow, button } = deleted.pop();
+    row.hidden = false;
+    if (linkedRow) linkedRow.hidden = false;
+    if (deleted.length) undoMessage.textContent = deleted.at(-1).message;
+    else undo.hidden = true;
     (row.closest('[hidden]') ? viewport : button).focus();
     scheduleUndo();
   });
