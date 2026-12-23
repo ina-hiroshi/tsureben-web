@@ -8,6 +8,7 @@ import AdBanner from '../AdBanner';
 import { isAdBannerRoute } from '../../constants/adRoutes';
 import { AD_BANNER_RESERVE_HEIGHT, useAdContext } from '../../contexts/AdContext';
 import { useAdEligibility } from '../../hooks/useAdEligibility';
+import { useStudyTimerOptional } from '../../contexts/StudyTimerContext';
 import { isTeacherModePath } from '../../utils/navConfig';
 
 const MAIN_WIDTH = {
@@ -28,6 +29,8 @@ export default function PageLayout({
   const mainWidthClass = MAIN_WIDTH[contentWidth] || MAIN_WIDTH.default;
   const location = useLocation();
   const { pathname } = location;
+  const timer = useStudyTimerOptional();
+  const showTimerBar = showNav && timer?.isActive && pathname !== '/pomodoro';
   const { eligible: adEligible } = useAdEligibility();
   const { bannerHeight } = useAdContext() ?? {};
   const showAdSlot = adEligible && isAdBannerRoute(pathname);
@@ -54,12 +57,16 @@ export default function PageLayout({
     >
       {showNav && <AppSidebar />}
       <div className="flex-1 flex flex-col min-w-0">
-        {showNav && <AppHeader />}
-        {showNav && <div className="shrink-0"><StudyTimerMiniBar /></div>}
+        {showNav && (
+          <div className={showTimerBar ? 'contents [&>header]:mb-0' : 'contents'}>
+            <AppHeader />
+          </div>
+        )}
+        {showTimerBar && <StudyTimerMiniBar timer={timer} />}
         <main
           className={`flex-1 w-full px-4 md:px-6 lg:px-8 pb-4 ${
             showNav
-              ? `pt-1 ${teacherMode || adminPage ? 'md:pt-0' : 'md:pt-8'}`
+              ? `${showTimerBar ? 'pt-4' : 'pt-1'} ${teacherMode || adminPage ? 'md:pt-0' : 'md:pt-8'}`
               : 'pt-[calc(var(--safe-top)+1rem)] md:pt-8 flex flex-col justify-center sm:justify-start'
           } ${mainWidthClass}`}
         >
