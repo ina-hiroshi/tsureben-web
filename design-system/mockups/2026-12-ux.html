@@ -68,7 +68,7 @@ summary::-webkit-details-marker { display: none; }
 .viewport { flex: 1; min-height: 0; overflow: auto; padding: 20px 16px 16px; }
 .viewport, .friends { scrollbar-width: none; }
 .viewport::-webkit-scrollbar, .friends::-webkit-scrollbar { display: none; }
-.screen { display: grid; gap: 16px; }
+.screen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .page-title { font-size: 20px; }
 .icon { width: 24px; height: 24px; flex: none; }
 .presence h3, .section-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -245,7 +245,7 @@ body:has(#show-live:checked) .proposal[data-screen="home"] .live { display: flex
       </ul>
       </section>
       </div>
-<div class="screen" data-panel="timer-idle" hidden>
+<div class="screen" data-panel="timer-idle" hidden><h3 class="page-title">学習タイマー</h3>
       <section class="presence">
         <h3>一緒に勉強中<small>10人</small></h3>
         <ul class="friends" tabindex="0" aria-label="一緒に勉強中の人">
@@ -268,7 +268,7 @@ body:has(#show-live:checked) .proposal[data-screen="home"] .live { display: flex
       </div>
       </section><a class="btn timer-plan" href="#plan">今日の計画 <span aria-hidden="true">›</span></a>
       </div>
-<div class="screen" data-panel="timer-running" hidden>
+<div class="screen" data-panel="timer-running" hidden><h3 class="page-title">学習タイマー</h3>
       <section class="presence">
         <h3>一緒に勉強中<small>10人</small></h3>
         <ul class="friends" tabindex="0" aria-label="一緒に勉強中の人">
@@ -291,7 +291,7 @@ body:has(#show-live:checked) .proposal[data-screen="home"] .live { display: flex
       </div>
       </section><a class="btn timer-plan" href="#plan">今日の計画 <span aria-hidden="true">›</span></a>
       </div>
-<div class="screen" data-panel="timer-paused" hidden>
+<div class="screen" data-panel="timer-paused" hidden><h3 class="page-title">学習タイマー</h3>
       <section class="presence">
         <h3>一緒に勉強中<small>10人</small></h3>
         <ul class="friends" tabindex="0" aria-label="一緒に勉強中の人">
