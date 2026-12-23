@@ -166,17 +166,22 @@ export default function StudyRecordPage() {
     try {
       const removedEntry = await deleteEntry(email, entryDateKey, entry.id);
       if (!removedEntry) return;
-      toast.action('記録を削除しました', {
+      // 書き戻しに失敗したら、もう一度押せるように出し直す。
+      const offerUndo = (message) => toast.action(message, {
         actionLabel: '元に戻す',
         onAction: async () => {
           try {
             await restoreEntry(email, entryDateKey, removedEntry);
           } catch {
-            toast.error('元に戻せませんでした。もう一度お試しください。');
+            offerUndo('元に戻せませんでした。もう一度お試しください。');
+            return;
           }
           await reloadVisibleDate(entryDateKey);
+          // 推移のグラフは、表示中の日と別の日の記録も含む。
+          setLogsRefreshKey((key) => key + 1);
         },
       });
+      offerUndo('記録を削除しました');
     } catch {
       toast.error('削除に失敗しました。もう一度お試しください。');
     } finally {
