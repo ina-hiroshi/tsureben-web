@@ -8,7 +8,7 @@ import { LogDayEntries } from './LogDayEntries';
 
 const WEEK_DESKTOP_BAR_MAX_HEIGHT = 120;
 
-export function WeekStrip({ items, valueKey, unitLabel, contentVariant = 'none', planMinutesByDateKey = {} }) {
+export function WeekStrip({ items, valueKey, unitLabel, onDark = false, contentVariant = 'none', planMinutesByDateKey = {} }) {
   const maxValue = Math.max(...items.map((item) => item[valueKey] || 0), 1);
   const isPlan = contentVariant === 'plan';
   const isLog = contentVariant === 'log';
@@ -70,7 +70,7 @@ export function WeekStrip({ items, valueKey, unitLabel, contentVariant = 'none',
                   {achievementRate !== null ? (
                     <p
                       className={`text-[10px] sm:text-xs font-bold tabular-nums mt-0.5 ${
-                        achievementRate >= 100 ? 'text-green-700' : 'text-tsure-accent'
+                        achievementRate >= 100 ? 'text-green-800' : 'text-tsure-primary'
                       }`}
                     >
                       達成 {achievementRate}%
@@ -135,7 +135,7 @@ export function WeekStrip({ items, valueKey, unitLabel, contentVariant = 'none',
           );
         })}
       </div>
-      {(isPlan || isLog) && <SubjectLegend subjects={legendSubjects} />}
+      {(isPlan || isLog) && <SubjectLegend subjects={legendSubjects} onDark={onDark} />}
     </div>
   );
 }

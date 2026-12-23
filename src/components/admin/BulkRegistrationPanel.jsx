@@ -65,7 +65,7 @@ function CsvImportBlock({
       <div>
         <h3 className="font-semibold text-[#5a3e28]">{title}</h3>
         <p className="text-sm text-gray-600 mt-1">{description}</p>
-        <p className="text-xs font-mono text-gray-500 mt-2">{headers.join(',')}</p>
+        <p className="text-xs font-mono text-gray-700 mt-2">{headers.join(',')}</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <button
@@ -93,7 +93,7 @@ function CsvImportBlock({
           {loading ? '処理中...' : importLabel}
         </button>
       </div>
-      {file && <p className="text-xs text-gray-500">選択中: {file.name}</p>}
+      {file && <p className="text-xs text-gray-700">選択中: {file.name}</p>}
     </div>
   );
 }

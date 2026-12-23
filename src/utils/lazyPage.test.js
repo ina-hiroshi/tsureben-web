@@ -110,3 +110,34 @@ test('an unavailable session store does not trigger a reload loop', async (t) =>
   assert.equal(options.reload.mock.callCount(), 0);
   assert.equal(await lazyPage('Home', async () => page, options)(), page);
 });
+
+test('retries the import before reloading a reachable index with the same entry script', async (t) => {
+  let online = false;
+  const fetch = t.mock.fn(async () => {
+    if (!online) throw new TypeError('Offline');
+    return indexResponse('/assets/main-old.js');
+  });
+  const options = setup(t, { fetch });
+  const importPage = t.mock.fn(load);
+  const loadPage = lazyPage('Home', importPage, options);
+
+  await rejectsImport(loadPage());
+  online = true;
+  await assertPending(loadPage({ retry: true }));
+  assert.equal(importPage.mock.callCount(), 2);
+  assert.deepEqual(fetch.mock.calls[1].arguments, ['/index.html', { cache: 'no-store' }]);
+  assert.equal(options.reload.mock.callCount(), 1);
+});
+
+test('keeps the error when the index is unavailable on retry', async (t) => {
+  const options = setup(t, { fetch: async () => ({ ok: false }) });
+  await rejectsImport(lazyPage('Home', load, options)({ retry: true }));
+  assert.equal(options.reload.mock.callCount(), 0);
+});
+
+test('a successful retry does not probe the index or reload', async (t) => {
+  const options = setup(t);
+  assert.equal(await lazyPage('Home', async () => page, options)({ retry: true }), page);
+  assert.equal(options.fetch.mock.callCount(), 0);
+  assert.equal(options.reload.mock.callCount(), 0);
+});

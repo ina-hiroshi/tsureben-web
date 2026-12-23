@@ -16,8 +16,8 @@ function MonthLogDesktopCellContent({ dayNumber, value, entries, plannedMinutes 
         </span>
         {achievementRate !== null ? (
           <span
-            className={`text-[9px] sm:text-[10px] font-bold tabular-nums leading-none ${
-              achievementRate >= 100 ? 'text-green-700' : 'text-tsure-accent'
+            className={`text-xs font-bold tabular-nums leading-none ${
+              achievementRate >= 100 ? 'text-green-800' : 'text-tsure-primary'
             }`}
           >
             達成 {achievementRate}%
@@ -53,6 +53,9 @@ function MonthHeatmapCellContent({
   plannedMinutes = 0,
   showBars = true,
 }) {
+  const compactDuration = valueKey === 'minutes'
+    ? `${Math.floor(value / 60)}:${String(value % 60).padStart(2, '0')}`
+    : `${value}${unitLabel}`;
   const barWidthPercent = relativeBarPercent(value, maxValue);
   const achievementRate = formatAchievementRate(value, plannedMinutes);
 
@@ -63,16 +66,19 @@ function MonthHeatmapCellContent({
       </span>
       {value > 0 && (
         <>
-          <span className="text-[10px] sm:text-xs font-extrabold tabular-nums mt-0.5 leading-none">
+          <span className="md:hidden text-xs font-extrabold tabular-nums mt-0.5 leading-none whitespace-nowrap">
+            {compactDuration}
+          </span>
+          <span className="hidden md:inline text-xs font-extrabold tabular-nums mt-0.5 leading-none">
             {valueKey === 'minutes' ? formatDuration(value) : `${value}${unitLabel}`}
           </span>
           {achievementRate !== null && (
             <span
-              className={`text-[8px] font-bold tabular-nums mt-0.5 leading-none ${
-                achievementRate >= 100 ? 'text-green-700' : 'text-tsure-accent'
+              className={`text-[11px] md:text-xs font-bold tabular-nums mt-0.5 leading-none whitespace-nowrap ${
+                achievementRate >= 100 ? 'text-green-800' : 'text-tsure-primary'
               }`}
             >
-              達成 {achievementRate}%
+              <span className="hidden md:inline">達成 </span>{achievementRate}%
             </span>
           )}
           {showBars &&
@@ -114,6 +120,7 @@ export function MonthCalendarDayCell({
   onSelectDay,
 }) {
   const value = cell[valueKey] || 0;
+  const achievementRate = formatAchievementRate(value, plannedMinutes);
   const dayNumber = dayjs(cell.dateKey).date();
   const entries = cell.entries || [];
   const hasPlanEntries = showPlanDetails && entries.length > 0;
@@ -145,7 +152,7 @@ export function MonthCalendarDayCell({
     return (
       <button
         type="button"
-        className={`aspect-square rounded-lg min-w-0 overflow-hidden text-left transition active:scale-[0.97] md:active:scale-100 ${
+        className={`aspect-square min-h-[3rem] md:min-h-0 rounded-lg min-w-0 overflow-hidden text-left transition active:scale-[0.97] md:active:scale-100 ${
           hasData ? 'cursor-pointer md:cursor-default' : 'cursor-default'
         }`}
         title={title}
@@ -177,11 +184,11 @@ export function MonthCalendarDayCell({
     return (
       <button
         type="button"
-        className={`aspect-square rounded-lg min-w-0 overflow-hidden text-left transition active:scale-[0.97] md:active:scale-100 ${
+        className={`aspect-square min-h-[3rem] md:min-h-0 rounded-lg min-w-0 overflow-hidden text-left transition active:scale-[0.97] md:active:scale-100 ${
           hasData ? 'cursor-pointer md:cursor-default' : 'cursor-default'
         }`}
         title={title}
-        aria-label={`${dayNumber}日の記録を表示`}
+        aria-label={`${dayNumber}日の記録を表示${achievementRate === null ? '' : `、達成 ${achievementRate}%`}`}
         onClick={handleSelect}
         disabled={!hasData}
       >

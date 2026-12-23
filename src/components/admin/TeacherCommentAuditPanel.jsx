@@ -361,7 +361,7 @@ export default function TeacherCommentAuditPanel({ schoolId }) {
                             <p className="text-gray-600">スレッド: {row.threadTitle}</p>
                           )}
                           <p className="text-[#2a211c] whitespace-pre-wrap break-words">{row.body}</p>
-                          <p className="text-xs text-gray-500 break-all">{row.authorEmail}</p>
+                          <p className="text-xs text-gray-700 break-all">{row.authorEmail}</p>
                         </td>
                       </tr>
                     )}

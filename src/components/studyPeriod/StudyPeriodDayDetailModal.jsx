@@ -1,5 +1,5 @@
 import Modal from '../ui/Modal';
-import { subjectBorderColorClass } from '../../utils/subjectColors';
+import { subjectAccentBgClass } from '../../utils/planUtils';
 import { formatDayHeading, formatDuration } from '../../utils/studyPeriod';
 
 function PlanEntryItem({ entry }) {
@@ -10,9 +10,7 @@ function PlanEntryItem({ entry }) {
 
   return (
     <li
-      className={`rounded-xl border border-tsure-border bg-white p-3 border-l-[3px] ${subjectBorderColorClass(
-        entry.subject
-      )}`}
+      className="rounded-xl border border-tsure-border bg-white p-3"
     >
       <div className="flex items-start justify-between gap-2 mb-1">
         <p className="text-xs text-tsure-muted tabular-nums">{timeRange}</p>
@@ -20,7 +18,10 @@ function PlanEntryItem({ entry }) {
           {formatDuration(entry.plannedMinutes || 0)}
         </span>
       </div>
-      <p className="text-sm font-semibold text-tsure-primary">{subjectLine || '—'}</p>
+      <p className="text-sm font-semibold text-tsure-primary">
+        <span aria-hidden className={`mr-1 inline-block h-2 w-2 rounded-full align-middle ${subjectAccentBgClass(entry.subject)}`} />
+        {subjectLine || '—'}
+      </p>
       {detail && <p className="text-xs text-tsure-muted mt-1">{detail}</p>}
     </li>
   );
@@ -32,9 +33,7 @@ function LogEntryItem({ entry }) {
 
   return (
     <li
-      className={`rounded-xl border border-tsure-border bg-white p-3 border-l-[3px] ${subjectBorderColorClass(
-        entry.subject
-      )}`}
+      className="rounded-xl border border-tsure-border bg-white p-3"
     >
       <div className="flex items-start justify-between gap-2 mb-1">
         <p className="text-xs text-tsure-muted tabular-nums">{entry.startTime || '—'}</p>
@@ -42,7 +41,10 @@ function LogEntryItem({ entry }) {
           {formatDuration(entry.duration || 0)}
         </span>
       </div>
-      <p className="text-sm font-semibold text-tsure-primary">{subjectLine || '—'}</p>
+      <p className="text-sm font-semibold text-tsure-primary">
+        <span aria-hidden className={`mr-1 inline-block h-2 w-2 rounded-full align-middle ${subjectAccentBgClass(entry.subject)}`} />
+        {subjectLine || '—'}
+      </p>
       {detail && <p className="text-xs text-tsure-muted mt-1">{detail}</p>}
     </li>
   );

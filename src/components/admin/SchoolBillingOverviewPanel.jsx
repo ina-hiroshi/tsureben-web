@@ -71,7 +71,7 @@ export default function SchoolBillingOverviewPanel({ onSelectSchool }) {
           <tbody>
             {schools.length === 0 && !loading && (
               <tr>
-                <td colSpan={8} className="px-3 py-6 text-center text-gray-500">
+                <td colSpan={8} className="px-3 py-6 text-center text-gray-700">
                   学校が登録されていません
                 </td>
               </tr>

@@ -19,6 +19,7 @@ export default function StudyPeriodActivityOverview({
       <SubSectionTitle onDark={onDark}>{title}</SubSectionTitle>
       {periodMode === 'week' ? (
         <WeekStrip
+          onDark={onDark}
           items={items}
           valueKey={valueKey}
           unitLabel={unitLabel}
@@ -29,6 +30,7 @@ export default function StudyPeriodActivityOverview({
         />
       ) : (
         <MonthCalendar
+          onDark={onDark}
           items={items}
           valueKey={valueKey}
           unitLabel={unitLabel}

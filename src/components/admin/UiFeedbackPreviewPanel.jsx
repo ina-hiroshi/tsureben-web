@@ -61,7 +61,7 @@ export default function UiFeedbackPreviewPanel() {
           <button
             type="button"
             onClick={() => toast.warning('入力内容を確認してください')}
-            className="bg-[#b8860b] text-white px-3 py-2 rounded-lg text-sm hover:bg-[#c9971c]"
+            className="bg-amber-800 text-white px-3 py-2 rounded-lg text-sm hover:bg-amber-700"
           >
             警告
           </button>

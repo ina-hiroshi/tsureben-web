@@ -21,7 +21,7 @@ export default function TeacherStudentReviewPlaceholder() {
             <AppIcon icon={Search} size="sm" />
             サイドバーでできること
           </p>
-          <ul className="text-sm text-tsure-on-primary/65 space-y-1.5 list-disc list-inside">
+          <ul className="text-sm text-tsure-border space-y-1.5 list-disc list-inside">
             <li>学年・組・氏名で生徒を検索</li>
             <li>生徒を選んで詳細をこのエリアに表示</li>
             <li>「現在学習中」でリアルタイム状況を確認</li>

@@ -111,7 +111,7 @@ export default function StudentReviewDetailPanel({
               {student.name || student.email}
             </span>
             {studentMeta && (
-              <span className="text-sm text-tsure-on-primary/60 shrink-0">{studentMeta}</span>
+              <span className="text-sm text-tsure-border shrink-0">{studentMeta}</span>
             )}
           </div>
 
@@ -127,7 +127,7 @@ export default function StudentReviewDetailPanel({
                 className={`relative px-4 py-2.5 text-sm font-semibold transition -mb-px min-h-touch sm:min-h-0 rounded-t-lg ${
                   isActive
                     ? 'text-tsure-on-primary bg-white/15 border border-white/20 border-b-transparent z-[1]'
-                    : 'text-tsure-on-primary/60 border border-transparent hover:text-tsure-on-primary hover:bg-white/10'
+                    : 'text-tsure-border border border-transparent hover:text-tsure-on-primary hover:bg-white/10'
                 }`}
               >
                 {tab.label}

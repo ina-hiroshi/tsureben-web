@@ -1,5 +1,5 @@
 import SubSectionTitle from '../ui/SubSectionTitle';
-import { subjectBorderColorClass } from '../../utils/subjectColors';
+import { subjectAccentBgClass } from '../../utils/planUtils';
 import { formatDayShort, formatDuration } from '../../utils/studyPeriod';
 
 function PlanEntryCard({ entry }) {
@@ -10,9 +10,7 @@ function PlanEntryCard({ entry }) {
 
   return (
     <div
-      className={`rounded-xl border border-tsure-border bg-tsure-surface p-3 border-l-[3px] ${subjectBorderColorClass(
-        entry.subject
-      )}`}
+      className="rounded-xl border border-tsure-border bg-tsure-surface p-3"
     >
       <div className="flex items-start justify-between gap-2 mb-1">
         <span className="text-xs font-semibold text-tsure-primary tabular-nums">
@@ -23,7 +21,10 @@ function PlanEntryCard({ entry }) {
         </span>
       </div>
       <p className="text-xs text-tsure-muted tabular-nums">{timeRange}</p>
-      <p className="text-sm font-semibold text-tsure-primary mt-1">{subjectLine || '—'}</p>
+      <p className="text-sm font-semibold text-tsure-primary mt-1">
+        <span aria-hidden className={`mr-1 inline-block h-2 w-2 rounded-full align-middle ${subjectAccentBgClass(entry.subject)}`} />
+        {subjectLine || '—'}
+      </p>
       {detail && <p className="text-xs text-tsure-muted mt-1 line-clamp-2">{detail}</p>}
     </div>
   );
@@ -44,7 +45,10 @@ function LogEntryCard({ entry }) {
         </span>
       </div>
       <p className="text-xs text-tsure-muted tabular-nums">{entry.startTime || '—'}</p>
-      <p className="text-sm font-semibold text-tsure-primary mt-1">{subjectLine || '—'}</p>
+      <p className="text-sm font-semibold text-tsure-primary mt-1">
+        <span aria-hidden className={`mr-1 inline-block h-2 w-2 rounded-full align-middle ${subjectAccentBgClass(entry.subject)}`} />
+        {subjectLine || '—'}
+      </p>
       {detail && <p className="text-xs text-tsure-muted mt-1 line-clamp-2">{detail}</p>}
     </div>
   );
@@ -61,7 +65,10 @@ function PlanRow({ entry }) {
         {formatDayShort(entry.dateKey)}
       </td>
       <td className="px-3 py-2.5 tabular-nums text-tsure-muted whitespace-nowrap">{timeRange}</td>
-      <td className="px-3 py-2.5 text-tsure-primary min-w-[8rem]">{subjectLine || '—'}</td>
+      <td className="px-3 py-2.5 text-tsure-primary min-w-[8rem]">
+        <span aria-hidden className={`mr-1 inline-block h-2 w-2 rounded-full align-middle ${subjectAccentBgClass(entry.subject)}`} />
+        {subjectLine || '—'}
+      </td>
       <td className="px-3 py-2.5 text-tsure-muted hidden md:table-cell max-w-[12rem] truncate">
         {entry.content || entry.book || '—'}
       </td>
@@ -83,7 +90,10 @@ function LogRow({ entry }) {
       <td className="px-3 py-2.5 tabular-nums text-tsure-muted whitespace-nowrap">
         {entry.startTime || '—'}
       </td>
-      <td className="px-3 py-2.5 text-tsure-primary min-w-[8rem]">{subjectLine || '—'}</td>
+      <td className="px-3 py-2.5 text-tsure-primary min-w-[8rem]">
+        <span aria-hidden className={`mr-1 inline-block h-2 w-2 rounded-full align-middle ${subjectAccentBgClass(entry.subject)}`} />
+        {subjectLine || '—'}
+      </td>
       <td className="px-3 py-2.5 text-tsure-muted hidden md:table-cell max-w-[12rem] truncate">
         {entry.content || entry.book || '—'}
       </td>

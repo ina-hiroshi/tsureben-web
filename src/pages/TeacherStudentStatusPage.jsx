@@ -50,7 +50,7 @@ const STUDY_FILTER_OPTIONS = [
 function StatusBadge({ status }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${accountStatusBadgeClass(status.tone)}`}
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${accountStatusBadgeClass(status.tone)}`}
     >
       {status.label}
     </span>
@@ -60,7 +60,7 @@ function StatusBadge({ status }) {
 function LiveStatusCell({ presence }) {
   return (
     <span
-      className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-bold whitespace-nowrap ${livePresenceBadgeClass(presence.status)}`}
+      className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-xs font-bold whitespace-nowrap ${livePresenceBadgeClass(presence.status)}`}
     >
       {presence.label}
     </span>
@@ -286,7 +286,7 @@ export default function TeacherStudentStatusPage() {
             onDark
             action={
               !loadingStudents ? (
-                <span className="text-sm text-tsure-on-primary/60 tabular-nums">
+                <span className="text-sm text-tsure-border tabular-nums">
                   {filteredStudents.length}人
                   {filteredStudents.length !== students.length
                     ? ` / 全${students.length}人`
@@ -300,12 +300,12 @@ export default function TeacherStudentStatusPage() {
 
           {schoolName && <p className="text-sm text-tsure-on-primary/70">{schoolName}</p>}
 
-          <p className="text-xs text-tsure-on-primary/60 leading-relaxed">
+          <p className="text-xs text-tsure-border leading-relaxed">
             各列の見出し下で絞り込みできます。行をタップすると概要を表示します。
           </p>
         </div>
 
-        <div className="flex flex-col min-h-0 h-[calc(100dvh-15rem)] md:h-[calc(100dvh-6.5rem)] border border-tsure-border rounded-xl overflow-hidden bg-tsure-surface/90">
+        <div className="flex flex-col min-h-0 h-[calc(100vh-15rem)] md:h-[calc(100vh-6.5rem)] supports-[height:100dvh]:h-[calc(100dvh-15rem)] md:supports-[height:100dvh]:h-[calc(100dvh-6.5rem)] border border-tsure-border rounded-xl overflow-hidden bg-tsure-surface/90">
           <div className="flex-1 min-h-0 overflow-auto">
             <table className="w-full text-sm min-w-[860px]">
               <thead className="sticky top-0 z-10">
@@ -354,7 +354,7 @@ export default function TeacherStudentStatusPage() {
                         <button
                           type="button"
                           onClick={handleClearFilters}
-                          className="text-[11px] text-tsure-accent hover:underline"
+                          className="whitespace-nowrap text-xs text-tsure-primary hover:underline"
                         >
                           絞り込み解除
                         </button>

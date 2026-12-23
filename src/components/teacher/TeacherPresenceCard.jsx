@@ -11,7 +11,7 @@ const CARD_SURFACE = {
 
 const STATUS_BADGE = {
   studying: 'bg-[#5a3e28] text-[#fff5e9]',
-  paused: 'bg-gray-500 text-white',
+  paused: 'bg-gray-600 text-white',
 };
 
 export default function TeacherPresenceCard({ user, onClick }) {
@@ -34,17 +34,17 @@ export default function TeacherPresenceCard({ user, onClick }) {
               {user.name || user.email}
             </p>
             {meta && (
-              <p className="text-[10px] text-tsure-muted shrink-0 truncate">{meta}</p>
+              <p className="text-xs text-tsure-muted shrink-0 truncate">{meta}</p>
             )}
           </div>
           <div className="mt-1.5 flex items-center gap-1.5 min-w-0 flex-wrap">
             <span
-              className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-bold shrink-0 ${badgeClass}`}
+              className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-xs font-bold shrink-0 ${badgeClass}`}
             >
               {statusLabel}
             </span>
             {!isPaused && user.startTime && (
-              <span className="text-[10px] text-tsure-muted tabular-nums truncate">
+              <span className="text-xs text-tsure-muted tabular-nums truncate">
                 {user.startTime}開始
               </span>
             )}

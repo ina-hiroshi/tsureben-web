@@ -6,7 +6,8 @@ import { DAY_LABELS, buildMonthCalendarCells } from '../../../utils/studyPeriod'
 import { SubjectLegend } from './SubjectStackedBar';
 import { MonthCalendarDayCell } from './MonthCalendarDayCell';
 
-export function MonthCalendar({ items, valueKey, unitLabel, contentVariant = 'none', planDailyOverview = [] }) {
+export function MonthCalendar({ items, valueKey, unitLabel, onDark = false, contentVariant = 'none', planDailyOverview = [] }) {
+  const captionClass = onDark ? 'text-tsure-border' : 'text-tsure-muted';
   const [selectedDay, setSelectedDay] = useState(null);
   const overviewByDateKey = useMemo(
     () => Object.fromEntries(items.map((item) => [item.dateKey, item])),
@@ -46,7 +47,7 @@ export function MonthCalendar({ items, valueKey, unitLabel, contentVariant = 'no
         {DAY_LABELS.map((label) => (
           <div
             key={label}
-            className="text-center text-[11px] font-semibold text-tsure-muted py-1"
+            className={`text-center text-[11px] font-semibold ${captionClass} py-1`}
           >
             {label}
           </div>
@@ -73,26 +74,26 @@ export function MonthCalendar({ items, valueKey, unitLabel, contentVariant = 'no
           );
         })}
       </div>
-      <p className="mt-2 text-xs text-tsure-muted text-center md:hidden">
+      <p className={`mt-2 text-xs ${captionClass} text-center md:hidden`}>
         日付をタップして{showPlanDetails ? '計画' : '記録'}の詳細を表示
       </p>
       {showPlanDetails ? (
         <>
-          <SubjectLegend subjects={legendSubjects} />
-          <p className="mt-2 text-xs text-tsure-muted text-center">{monthLabel} · 予定のある日は白背景</p>
+          <SubjectLegend subjects={legendSubjects} onDark={onDark} />
+          <p className={`mt-2 text-xs ${captionClass} text-center`}>{monthLabel} · 予定のある日は白背景</p>
         </>
       ) : showLogDetails ? (
         <>
-          <SubjectLegend subjects={legendSubjects} />
-          <p className="mt-2 text-xs text-tsure-muted text-center hidden md:block">
+          <SubjectLegend subjects={legendSubjects} onDark={onDark} />
+          <p className={`mt-2 text-xs ${captionClass} text-center hidden md:block`}>
             {monthLabel} · 薄いほど多い · 各日の学習内容を表示
           </p>
-          <p className="mt-2 text-xs text-tsure-muted text-center md:hidden">
+          <p className={`mt-2 text-xs ${captionClass} text-center md:hidden`}>
             {monthLabel} · 薄いほど多い
           </p>
         </>
       ) : (
-        <p className="mt-2 text-xs text-tsure-muted text-center">{monthLabel} · 薄いほど多い</p>
+        <p className={`mt-2 text-xs ${captionClass} text-center`}>{monthLabel} · 薄いほど多い</p>
       )}
 
       <StudyPeriodDayDetailModal

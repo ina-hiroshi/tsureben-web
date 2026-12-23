@@ -30,8 +30,8 @@ function createPage(pageId, load) {
     return pending;
   };
   const loadPage = lazyPage(pageId, preload);
-  const createLazyComponent = () => lazy(() => loadPage().catch((error) => {
-    error.reset = () => { LazyComponent = createLazyComponent(); };
+  const createLazyComponent = (retry = false) => lazy(() => loadPage({ retry }).catch((error) => {
+    error.reset = (retry = false) => { LazyComponent = createLazyComponent(retry); };
     throw error;
   }));
   let LazyComponent = createLazyComponent();
