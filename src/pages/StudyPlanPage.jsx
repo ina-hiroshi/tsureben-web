@@ -54,7 +54,12 @@ export default function StudyPlanPage() {
       tone: 'danger',
     });
     if (!ok) return;
-    await deletePlanEntry(email, dateKey, entry.id);
+    try {
+      await deletePlanEntry(email, dateKey, entry.id);
+    } catch {
+      toast.error('削除に失敗しました。もう一度お試しください。');
+      return;
+    }
     toast.success('削除しました');
     reload();
   };

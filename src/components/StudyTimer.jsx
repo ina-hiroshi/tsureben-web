@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useStudyTimer } from '../contexts/StudyTimerContext';
+import { useUiFeedback } from '../contexts/UiFeedbackContext';
 import PomodoroClock from './PomodoroClock';
 import Button from './ui/Button';
 import { Play, Pause, Square } from 'lucide-react';
@@ -19,10 +20,16 @@ export default function StudyTimer({ className = '', large = false }) {
     save,
   } = useStudyTimer();
 
+  const { toast } = useUiFeedback();
   const [showModal, setShowModal] = useState(false);
 
   const handleSave = async (fields) => {
-    await save(fields);
+    try {
+      await save(fields);
+    } catch {
+      toast.error('保存に失敗しました。もう一度お試しください。');
+      return false;
+    }
     setShowModal(false);
   };
 

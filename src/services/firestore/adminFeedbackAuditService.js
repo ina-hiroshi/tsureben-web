@@ -21,14 +21,6 @@ export function auditRowTimestamp(row) {
   return 0;
 }
 
-function messageTimestamp(message) {
-  const ts = message?.updatedAt || message?.createdAt;
-  if (!ts) return 0;
-  if (typeof ts.toMillis === 'function') return ts.toMillis();
-  if (typeof ts.toDate === 'function') return ts.toDate().getTime();
-  return 0;
-}
-
 function threadLastMessageMs(thread) {
   const ts = thread?.lastMessageAt;
   if (!ts) return 0;

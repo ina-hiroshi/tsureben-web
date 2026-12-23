@@ -1,5 +1,3 @@
-import { formatDuration } from '../../utils/studyPeriod';
-
 export default function StudyPeriodStatsGrid({ items }) {
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -15,5 +13,3 @@ export default function StudyPeriodStatsGrid({ items }) {
     </div>
   );
 }
-
-export { formatDuration };

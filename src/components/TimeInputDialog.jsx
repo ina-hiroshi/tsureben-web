@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { saveWithCatalog } from '../utils/saveWithCatalog';
 import Modal from './ui/Modal';
 import Input from './ui/Input';
 import Button from './ui/Button';
@@ -74,8 +75,10 @@ export default function TimeInputDialog({
     }
     setSaving(true);
     try {
-      await saveEntry(email, dateKey, form, entry?.id);
-      await updateSubjectCatalog(email, form);
+      await saveWithCatalog(
+        () => saveEntry(email, dateKey, form, entry?.id),
+        () => updateSubjectCatalog(email, form),
+      );
       toast.success('保存しました');
       onSaved?.();
       onClose();

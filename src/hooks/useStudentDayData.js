@@ -50,6 +50,7 @@ export function useStudentDayData(studentEmail, dateKey) {
     } finally {
       setLoading(false);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- Reload data when the demo settings change.
   }, [studentEmail, dateKey, demoRevision]);
 
   useEffect(() => {

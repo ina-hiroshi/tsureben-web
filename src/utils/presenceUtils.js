@@ -59,6 +59,7 @@ export function useSessionElapsedMinutes(user, intervalMs = 15000) {
       setElapsedMinutes(computeSessionElapsedMinutes(sessionUser));
     }, intervalMs);
     return () => clearInterval(id);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- Restart the interval only when the session timing changes.
   }, [
     sessionUser?.startTime,
     sessionUser?.isPaused,

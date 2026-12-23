@@ -151,6 +151,7 @@ export default function Login() {
     return () => {
       active = false;
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- Handle the redirect result once when the login page mounts.
   }, []);
 
   const finishLogin = async (user) => {

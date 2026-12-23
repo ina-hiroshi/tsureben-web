@@ -11,7 +11,6 @@ export default function SchoolSelectionGate({ children }) {
   }
 
   const {
-    isSuperAdmin,
     selectedSchoolId,
     setSelectedSchoolId,
     needsSchoolSelection,

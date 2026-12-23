@@ -1,3 +1,4 @@
+import { saveWithCatalog } from '../utils/saveWithCatalog';
 import {
   createContext,
   useCallback,
@@ -283,15 +284,17 @@ export function StudyTimerProvider({ children }) {
       if (duration <= 0) duration = 1;
 
       const dateKey = dayjs().format('YYYY-MM-DD');
-      await logService.addEntry(email, dateKey, {
-        startTime: startTimeStr || dayjs().format('HH:mm'),
-        duration,
-        subject: fields.subject,
-        topic: fields.topic,
-        book: fields.book,
-        content: fields.content,
-      });
-      await logService.updateSubjectCatalog(email, fields);
+      await saveWithCatalog(
+        () => logService.addEntry(email, dateKey, {
+          startTime: startTimeStr || dayjs().format('HH:mm'),
+          duration,
+          subject: fields.subject,
+          topic: fields.topic,
+          book: fields.book,
+          content: fields.content,
+        }),
+        () => logService.updateSubjectCatalog(email, fields),
+      );
 
       try {
         await presenceService.endSession(email);

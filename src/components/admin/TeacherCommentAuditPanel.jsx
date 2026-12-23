@@ -206,6 +206,7 @@ export default function TeacherCommentAuditPanel({ schoolId }) {
         setLoadingMore(false);
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Reload data when the demo settings change.
     [schoolId, teacherFilter, studentMap, fetchSource, demoAuditEnabled, demoRevision]
   );
 

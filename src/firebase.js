@@ -18,7 +18,7 @@ if (typeof window !== 'undefined' && 'measurementId' in import.meta.env) {
         try {
             const { getAnalytics } = await import("firebase/analytics");
             analytics = getAnalytics();
-        } catch (e) {
+        } catch {
             console.warn("Analytics の初期化に失敗しました（アプリ環境では問題ありません）");
         }
     })();

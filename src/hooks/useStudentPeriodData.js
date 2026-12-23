@@ -158,6 +158,7 @@ export function useStudentPeriodData(studentEmail, anchorDate, periodMode = 'day
       setDailyTotals(buildDailyTotals(logsByDay, keys));
       setStudyDayCount(aggregated.studyDayCount);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- Reload data when the demo settings change.
   }, [studentEmail, startDate, endDate, periodMode, dateKeys, demoRevision]);
 
   useEffect(() => {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { saveWithCatalog } from '../utils/saveWithCatalog';
 import dayjs from 'dayjs';
 import { useAuth } from '../contexts/AuthContext';
 import {
@@ -97,15 +98,17 @@ export default function StudyRecordPage() {
         return false;
       }
       try {
-        await addEntry(email, dateKey, {
-          startTime: fields.startTime || '',
-          duration,
-          subject: fields.subject,
-          topic: fields.topic,
-          book: fields.book || '',
-          content: fields.content || '',
-        });
-        await updateSubjectCatalog(email, fields);
+        await saveWithCatalog(
+          () => addEntry(email, dateKey, {
+            startTime: fields.startTime || '',
+            duration,
+            subject: fields.subject,
+            topic: fields.topic,
+            book: fields.book || '',
+            content: fields.content || '',
+          }),
+          () => updateSubjectCatalog(email, fields),
+        );
         toast.success('学習記録を追加しました');
         closeModal();
         reload();
@@ -117,8 +120,15 @@ export default function StudyRecordPage() {
     }
 
     if (modalMode === 'edit') {
-      await updateEntry(email, dateKey, editEntry.id, fields);
-      await updateSubjectCatalog(email, fields);
+      try {
+        await saveWithCatalog(
+          () => updateEntry(email, dateKey, editEntry.id, fields),
+          () => updateSubjectCatalog(email, fields),
+        );
+      } catch {
+        toast.error('更新に失敗しました。もう一度お試しください。');
+        return false;
+      }
       toast.success('記録を更新しました');
       closeModal();
       reload();
@@ -133,7 +143,12 @@ export default function StudyRecordPage() {
       tone: 'danger',
     });
     if (!ok) return;
-    await deleteEntry(email, dateKey, entry.id);
+    try {
+      await deleteEntry(email, dateKey, entry.id);
+    } catch {
+      toast.error('削除に失敗しました。もう一度お試しください。');
+      return;
+    }
     toast.success('削除しました');
     reload();
   };

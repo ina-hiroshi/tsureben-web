@@ -46,7 +46,6 @@ function CsvImportBlock({
   title,
   description,
   headers,
-  templateFilename,
   importLabel,
   schoolId,
   onDownloadTemplate,
@@ -263,7 +262,6 @@ export default function BulkRegistrationPanel({ schoolId, onStudentsChanged }) {
         title="教員"
         description="CSV 1行目はヘッダー、2行目以降がデータです。既存教員がいる場合、テンプレートに現在のデータが入ります。"
         headers={TEACHER_CSV_HEADERS}
-        templateFilename="teachers_template.csv"
         importLabel="教員CSVをインポート"
         schoolId={schoolId}
         onDownloadTemplate={downloadTeacherTemplate}
@@ -276,7 +274,6 @@ export default function BulkRegistrationPanel({ schoolId, onStudentsChanged }) {
         title="生徒"
         description="新規生徒のみ登録します。CSV に登録済みのメールがある場合はスキップされます。initialPassword は新規行のみ必須（8文字以上）。パスワード変更は「生徒情報管理」で行ってください。"
         headers={STUDENT_CSV_HEADERS}
-        templateFilename="students_template.csv"
         importLabel="生徒CSVをインポート"
         schoolId={schoolId}
         onDownloadTemplate={downloadStudentTemplate}

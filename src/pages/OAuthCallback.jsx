@@ -9,7 +9,6 @@ import {
   readStoredOAuthHash,
   completeOAuthLogin,
   readOAuthRedirectUri,
-  getLocalhostRedirectUri,
   normalizeLocalhostOrigin,
 } from '../services/googleOAuth';
 

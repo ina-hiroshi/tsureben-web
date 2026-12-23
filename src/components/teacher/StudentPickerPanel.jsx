@@ -53,6 +53,7 @@ export default function StudentPickerPanel({
     } finally {
       setLoading(false);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- Reload data when the demo settings change.
   }, [schoolId, demoRevision]);
 
   useEffect(() => {
