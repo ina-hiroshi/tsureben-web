@@ -249,7 +249,7 @@ export default function StudentManagementPanel({ schoolId, refreshKey = 0 }) {
 
       <div className="border border-[#c4b5a0] rounded-xl overflow-hidden bg-white/50">
         <div className="overflow-x-auto max-h-[min(28rem,60vh)]">
-          <table className="w-full text-sm min-w-[640px]">
+          <table className="w-full text-sm text-[#5a3e28] min-w-[640px]">
             <thead className="bg-[#f5ebe0] sticky top-0 z-10">
               <tr>
                 <th className="text-left px-3 py-2 font-semibold text-[#5a3e28] whitespace-nowrap">

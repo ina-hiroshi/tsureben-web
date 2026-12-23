@@ -82,7 +82,7 @@ function CsvImportBlock({
           type="file"
           accept=".csv,text/csv"
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          className="text-sm file:mr-3 file:py-2 file:px-4 file:rounded file:border-0 file:bg-[#ede3d2] file:text-[#5a3e28] file:font-semibold"
+          className="text-sm text-[#5a3e28] file:mr-3 file:py-2 file:px-4 file:rounded file:border-0 file:bg-[#ede3d2] file:text-[#5a3e28] file:font-semibold"
         />
         <button
           type="button"
