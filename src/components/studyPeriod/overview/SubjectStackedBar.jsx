@@ -64,13 +64,13 @@ export function SubjectStackedBar({
   );
 }
 
-export function SubjectLegend({ subjects }) {
+export function SubjectLegend({ subjects, onDark = false }) {
   if (!subjects.length) return null;
 
   return (
     <div className="flex flex-wrap justify-center gap-x-3 gap-y-1.5 mt-3">
       {subjects.map((subject) => (
-        <span key={subject} className="inline-flex items-center gap-1.5 text-xs text-tsure-muted">
+        <span key={subject} className={`inline-flex items-center gap-1.5 text-xs ${onDark ? 'text-tsure-border' : 'text-tsure-muted'}`}>
           <span className={`w-2.5 h-2.5 rounded-full ${subjectBarColorClass(subject)}`} />
           {subject}
         </span>

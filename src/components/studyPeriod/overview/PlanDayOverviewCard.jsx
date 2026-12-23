@@ -1,4 +1,5 @@
-import { subjectBarColorClass, subjectBorderColorClass } from '../../../utils/subjectColors';
+import { subjectAccentBgClass } from '../../../utils/planUtils';
+import { subjectBarColorClass } from '../../../utils/subjectColors';
 import { formatActivityValue, relativeBarPercent, intensityClass } from './overviewUtils';
 import { SubjectStackedBar } from './SubjectStackedBar';
 import { LogDayEntries } from './LogDayEntries';
@@ -112,12 +113,11 @@ export function PlanDayEntries({ entries = [], className = 'max-h-28' }) {
         return (
           <li
             key={entry.id}
-            className={`rounded-md border border-tsure-border bg-tsure-surface/70 px-1.5 py-1 border-l-[3px] ${subjectBorderColorClass(
-              entry.subject
-            )}`}
+            className="rounded-md border border-tsure-border bg-tsure-surface/70 px-1.5 py-1"
           >
             <p className="text-xs text-tsure-muted tabular-nums leading-tight">{timeRange}</p>
             <p className="text-xs sm:text-sm font-semibold text-tsure-primary leading-snug">
+              <span aria-hidden className={`mr-1 inline-block h-2 w-2 rounded-full align-middle ${subjectAccentBgClass(entry.subject)}`} />
               {subjectLine || '—'}
             </p>
             {detail && (

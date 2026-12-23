@@ -33,13 +33,13 @@ export function relativeBarHeight(value, maxValue, maxBarHeight) {
 
 export function intensityClass(value, maxValue) {
   if (!value || !maxValue) {
-    return 'bg-[#b8a898] text-tsure-muted';
+    return 'bg-[#e4d5c5] text-tsure-muted';
   }
   const ratio = value / maxValue;
   if (ratio >= 0.75) return 'bg-white text-tsure-primary';
   if (ratio >= 0.5) return 'bg-tsure-surface-hover text-tsure-primary';
   if (ratio >= 0.25) return 'bg-tsure-surface text-tsure-primary';
-  return 'bg-tsure-border text-tsure-primary';
+  return 'bg-[#e9dccb] text-tsure-primary';
 }
 
 export function isMobileViewport() {
@@ -53,7 +53,7 @@ export function formatAchievementRate(actualMinutes, plannedMinutes) {
 
 export function monthCellClassName(value, maxValue, showPlanDetails, showLogDetails, hasData) {
   const base =
-    'aspect-square rounded-lg flex flex-col items-center justify-center text-center px-0.5 min-w-0';
+    'aspect-square min-h-[3rem] md:min-h-0 rounded-lg flex flex-col items-center justify-center text-center px-0.5 min-w-0';
   if (showPlanDetails) {
     if (!hasData) return `${base} bg-tsure-surface-hover text-tsure-muted`;
     return `${base} bg-white text-tsure-primary`;
