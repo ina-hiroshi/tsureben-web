@@ -47,6 +47,8 @@ export default function FeedbackThreadPanel({
 
   const studentEmail = student?.email;
   const isTeacher = mode === 'teacher';
+  const isFlatStudent = flatLayout && !isTeacher;
+  const emptyTone = isFlatStudent ? 'dark' : 'default';
   const demoRevision = useDemoSettingsRevision();
 
   useEffect(() => {
@@ -243,6 +245,7 @@ export default function FeedbackThreadPanel({
     return (
       <EmptyState
         {...FEEDBACK_THREAD_EMPTY}
+        tone={emptyTone}
         title="生徒を選択してください"
         description="左の一覧から生徒を選ぶと、フィードバックを確認・送信できます。"
       />
@@ -250,9 +253,12 @@ export default function FeedbackThreadPanel({
   }
 
   const messageList = loadingThreads ? (
-    <p className="text-sm text-tsure-muted text-center py-6">読み込み中...</p>
+    <p className={`text-sm text-center py-6 ${isFlatStudent ? 'text-tsure-border' : 'text-tsure-muted'}`}>
+      読み込み中...
+    </p>
   ) : selectedThread ? (
     <FeedbackMessageList
+      onDark={isFlatStudent}
       messages={messages}
       currentUserEmail={email}
       onEditMessage={handleEditMessage}
@@ -260,7 +266,7 @@ export default function FeedbackThreadPanel({
       busyMessageId={busyMessageId}
     />
   ) : (
-    <EmptyState {...FEEDBACK_THREAD_EMPTY} />
+    <EmptyState {...FEEDBACK_THREAD_EMPTY} tone={emptyTone} />
   );
 
   const composer = isTeacher ? (
@@ -295,19 +301,20 @@ export default function FeedbackThreadPanel({
         placeholder="返信を入力..."
         submitLabel="返信する"
         showDisclaimer={false}
+        onDark={isFlatStudent}
         onSubmit={handleSend}
       />
     )
   );
 
-  if (flatLayout && !isTeacher) {
+  if (isFlatStudent) {
     return (
-      <div className="flex flex-col min-h-[min(32rem,70dvh)] lg:min-h-0">
+      <div className="flex flex-col min-h-[min(32rem,70vh)] lg:min-h-0">
         <div className="flex-1 overflow-y-auto min-h-0 -mx-1 px-1 pb-3">
           {messageList}
         </div>
         {selectedThread && (
-          <div className="shrink-0 border-t border-tsure-border pt-3 mt-1">
+          <div className="shrink-0 border-t border-tsure-border/50 pt-3 mt-1">
             {composer}
           </div>
         )}

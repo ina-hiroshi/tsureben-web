@@ -6,8 +6,6 @@ import { getProfile } from '../services/firestore/userService';
 import { subscribeThreads } from '../services/firestore/feedbackService';
 import { useUiFeedback } from '../contexts/UiFeedbackContext';
 import PageLayout from '../components/ui/PageLayout';
-import SectionTitle from '../components/ui/SectionTitle';
-import Card from '../components/ui/Card';
 import EmptyState from '../components/ui/EmptyState';
 import LoadingOverlay from '../components/ui/LoadingOverlay';
 import AppIcon from '../components/ui/AppIcon';
@@ -100,13 +98,12 @@ export default function StudentFeedbackPage() {
     return <LoadingOverlay message="読み込み中…" />;
   }
 
-  const showMobileList = !isDesktop && !selectedThread;
   const showMobileDetail = !isDesktop && selectedThread;
 
   return (
-    <PageLayout>
+    <PageLayout title="先生からのコメント" showTitle={!showMobileDetail}>
       <div className="pb-8 space-y-4">
-        {showMobileDetail ? (
+        {showMobileDetail && (
           <div className="flex items-center gap-2 -mx-1">
             <button
               type="button"
@@ -117,109 +114,80 @@ export default function StudentFeedbackPage() {
               <span className="text-sm font-semibold">一覧へ戻る</span>
             </button>
           </div>
-        ) : (
-          <SectionTitle onDark>先生からのコメント</SectionTitle>
         )}
 
         {threads.length === 0 ? (
-          <Card className="!p-4">
-            <EmptyState {...FEEDBACK_EMPTY} />
-          </Card>
-        ) : showMobileList ? (
-          <Card className="!p-0 overflow-hidden">
-            <ul className="divide-y divide-tsure-border">
-              {threads.map((thread) => (
-                <li key={thread.id}>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedThread(thread)}
-                    className="w-full text-left px-4 py-3.5 transition hover:bg-tsure-surface-hover active:bg-tsure-surface-hover"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold text-tsure-primary truncate">
-                          {formatThreadLabel(thread)}
-                        </p>
-                        {thread.createdByName && (
-                          <p className="text-xs text-tsure-muted mt-0.5">
-                            {thread.createdByName} 先生
-                          </p>
-                        )}
-                        <p className="text-sm text-tsure-muted mt-1 line-clamp-2 leading-snug">
-                          {formatPreview(thread)}
-                        </p>
-                      </div>
-                      <div className="shrink-0 flex flex-col items-end gap-1.5 pt-0.5">
-                        {thread.unreadByStudent && (
-                          <span className="w-2.5 h-2.5 rounded-full bg-tsure-accent" />
-                        )}
-                        <span className="text-[11px] text-tsure-muted tabular-nums">
-                          {formatThreadTime(thread)}
-                        </span>
-                      </div>
-                    </div>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </Card>
+          <EmptyState {...FEEDBACK_EMPTY} tone="dark" />
         ) : (
-          <div className="lg:grid lg:grid-cols-[260px_1fr] lg:gap-4">
-            {isDesktop && (
-              <Card className="!p-0 lg:sticky lg:top-4 overflow-hidden">
-                <ul className="divide-y divide-tsure-border max-h-[calc(100dvh-8rem)] overflow-y-auto">
-                  {threads.map((thread) => (
+          <div className="lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8 lg:items-start">
+            {(isDesktop || !showMobileDetail) && (
+              <ul className="divide-y divide-tsure-border/50 border-y border-tsure-border/50 lg:sticky lg:top-4 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto">
+                {threads.map((thread) => {
+                  const isSelected = isDesktop && selectedThread?.id === thread.id;
+
+                  // 白の半透明背景では補足色のコントラストが下がる。
+                  const secondaryTextClass = isSelected
+                    ? 'text-tsure-on-primary'
+                    : 'text-tsure-border group-hover:text-tsure-on-primary group-active:text-tsure-on-primary';
+
+                  return (
                     <li key={thread.id}>
                       <button
                         type="button"
                         onClick={() => setSelectedThread(thread)}
-                        className={`w-full text-left px-3 py-3 transition hover:bg-tsure-surface-hover ${
-                          selectedThread?.id === thread.id ? 'bg-tsure-surface-hover' : ''
-                        }`}
+                        className={`group w-full text-left px-2 py-3 transition hover:bg-white/10 active:bg-white/10 ${isSelected ? 'bg-white/10' : ''}`}
                       >
-                        <p className="text-sm font-semibold text-tsure-primary flex items-center gap-2">
-                          {formatThreadLabel(thread)}
-                          {thread.unreadByStudent && (
-                            <span className="w-2 h-2 rounded-full bg-tsure-accent shrink-0" />
-                          )}
-                        </p>
-                        {thread.createdByName && (
-                          <p className="text-xs text-tsure-muted mt-0.5">
-                            {thread.createdByName} 先生
-                          </p>
-                        )}
-                        <p className="text-xs text-tsure-muted mt-1 line-clamp-1">
-                          {formatPreview(thread)}
-                        </p>
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-bold text-tsure-on-primary truncate">
+                              {formatThreadLabel(thread)}
+                            </p>
+                            <div className={secondaryTextClass}>
+                              {thread.createdByName && (
+                                <p className="text-xs mt-0.5">{thread.createdByName} 先生</p>
+                              )}
+                              <p className="text-sm mt-1 line-clamp-2 leading-snug lg:text-xs lg:line-clamp-1">
+                                {formatPreview(thread)}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="shrink-0 flex flex-col items-end gap-1.5 pt-0.5">
+                            {thread.unreadByStudent && (
+                              <>
+                                <span className="sr-only">未読</span>
+                                <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full bg-tsure-accent" />
+                              </>
+                            )}
+                            <span className={`text-xs tabular-nums ${secondaryTextClass}`}>
+                              {formatThreadTime(thread)}
+                            </span>
+                          </div>
+                        </div>
                       </button>
                     </li>
-                  ))}
-                </ul>
-              </Card>
+                  );
+                })}
+              </ul>
             )}
 
-            {(isDesktop || showMobileDetail) && selectedThread && profile && (
-              <Card className="!p-0 md:!p-0 overflow-hidden flex flex-col">
-                {showMobileDetail && (
-                  <div className="px-4 pt-4 pb-2 border-b border-tsure-border shrink-0">
-                    <h2 className="text-base font-bold text-tsure-primary">
-                      {formatThreadLabel(selectedThread)}
-                    </h2>
-                    {selectedThread.createdByName && (
-                      <p className="text-xs text-tsure-muted mt-0.5">
-                        {selectedThread.createdByName} 先生
-                      </p>
-                    )}
-                  </div>
-                )}
-                <div className="p-4 md:p-6 flex flex-col min-h-0 flex-1">
-                  <StudentFeedbackDetail
-                    profile={profile}
-                    selectedThread={selectedThread}
-                    email={email}
-                  />
+            {selectedThread && profile && (
+              <div className="min-w-0">
+                <div className="pb-2 mb-4 border-b border-tsure-border/50">
+                  <h2 className="text-base font-bold text-tsure-on-primary break-words">
+                    {formatThreadLabel(selectedThread)}
+                  </h2>
+                  {selectedThread.createdByName && (
+                    <p className="text-xs text-tsure-border mt-0.5">
+                      {selectedThread.createdByName} 先生
+                    </p>
+                  )}
                 </div>
-              </Card>
+                <StudentFeedbackDetail
+                  profile={profile}
+                  selectedThread={selectedThread}
+                  email={email}
+                />
+              </div>
             )}
           </div>
         )}

@@ -9,6 +9,7 @@ export default function FeedbackComposer({
   disabled = false,
   showDisclaimer = true,
   onSubmit,
+  onDark = false,
 }) {
   const [body, setBody] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -28,6 +29,8 @@ export default function FeedbackComposer({
   };
 
   const canSubmit = !disabled && !submitting && !!body.trim();
+
+  const submitVariant = onDark ? (canSubmit ? 'accent' : 'surface') : (canSubmit ? 'surface' : 'primary');
 
   return (
     <form onSubmit={handleSubmit} className="space-y-2">
@@ -49,9 +52,9 @@ export default function FeedbackComposer({
         <Button
           type="submit"
           size="sm"
-          variant={canSubmit ? 'surface' : 'primary'}
+          variant={submitVariant}
           disabled={!canSubmit}
-          className="inline-flex items-center gap-1.5"
+          className={`inline-flex items-center gap-1.5 ${onDark ? '!shadow-none disabled:!opacity-100 disabled:!bg-tsure-border' : ''}`}
         >
           <AppIcon icon={Send} size="sm" />
           {submitting ? '送信中...' : submitLabel}

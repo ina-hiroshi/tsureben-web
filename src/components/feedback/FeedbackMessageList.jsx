@@ -23,6 +23,7 @@ export default function FeedbackMessageList({
   onEditMessage,
   onDeleteMessage,
   busyMessageId = null,
+  onDark = false,
 }) {
   const [editingId, setEditingId] = useState(null);
   const [editBody, setEditBody] = useState('');
@@ -46,7 +47,7 @@ export default function FeedbackMessageList({
 
   if (!messages.length) {
     return (
-      <p className="text-sm text-tsure-muted text-center py-8">
+      <p className={`text-sm text-center py-8 ${onDark ? 'text-tsure-border' : 'text-tsure-muted'}`}>
         まだメッセージはありません
       </p>
     );
@@ -65,6 +66,11 @@ export default function FeedbackMessageList({
         const authorLabel =
           message.authorName || (isTeacher ? '先生' : '生徒');
 
+        const bubbleClass = isOwn
+          ? `bg-tsure-primary text-tsure-on-primary rounded-br-md ${onDark ? 'border border-tsure-border/40' : ''}`
+          : `text-tsure-primary rounded-bl-md ${onDark ? 'bg-tsure-surface' : 'bg-white border border-tsure-border'}`;
+        const actionSize = onDark ? 'min-w-touch min-h-touch' : 'min-w-7 min-h-7';
+
         return (
           <li
             key={message.id}
@@ -76,11 +82,13 @@ export default function FeedbackMessageList({
                   isOwn ? 'flex-row-reverse' : 'flex-row'
                 }`}
               >
-                <span className="text-xs font-semibold text-tsure-primary">
+                <span className={`text-xs font-semibold ${onDark ? 'text-tsure-on-primary' : 'text-tsure-primary'}`}>
                   {authorLabel}
                 </span>
                 {isTeacher && (
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-tsure-accent/20 text-tsure-primary font-medium">
+                  <span className={`px-1.5 py-0.5 rounded-full font-medium ${onDark
+                    ? 'text-xs bg-white/10 text-tsure-on-primary'
+                    : 'text-[10px] bg-tsure-accent/20 text-tsure-primary'}`}>
                     先生
                   </span>
                 )}
@@ -88,11 +96,7 @@ export default function FeedbackMessageList({
             )}
 
             <div
-              className={`max-w-[88%] sm:max-w-[80%] rounded-2xl px-3.5 py-2.5 shadow-sm ${
-                isOwn
-                  ? 'bg-tsure-primary text-tsure-on-primary rounded-br-md'
-                  : 'bg-white border border-tsure-border text-tsure-primary rounded-bl-md'
-              }`}
+              className={`max-w-[88%] sm:max-w-[80%] rounded-2xl px-3.5 py-2.5 ${onDark ? '' : 'shadow-sm'} ${bubbleClass}`}
             >
               {isEditing ? (
                 <div className="space-y-2">
@@ -106,11 +110,11 @@ export default function FeedbackMessageList({
                   <div className="flex justify-end gap-2">
                     <Button
                       type="button"
-                      variant="secondary"
+                      variant={onDark ? 'ghost' : 'secondary'}
                       size="sm"
                       onClick={cancelEdit}
                       disabled={isBusy}
-                      className="inline-flex items-center gap-1"
+                      className={`inline-flex items-center gap-1 ${onDark ? '!shadow-none' : ''}`}
                     >
                       <AppIcon icon={X} size="sm" />
                       キャンセル
@@ -118,9 +122,10 @@ export default function FeedbackMessageList({
                     <Button
                       type="button"
                       size="sm"
+                      variant={onDark ? 'surface' : 'primary'}
                       onClick={() => saveEdit(message.id)}
                       disabled={isBusy || !editBody.trim()}
-                      className="inline-flex items-center gap-1"
+                      className={`inline-flex items-center gap-1 ${onDark ? '!shadow-none' : ''}`}
                     >
                       <AppIcon icon={Check} size="sm" />
                       {isBusy ? '保存中...' : '保存'}
@@ -138,8 +143,10 @@ export default function FeedbackMessageList({
                         type="button"
                         onClick={() => startEdit(message)}
                         disabled={Boolean(busyMessageId)}
-                        className={`min-w-7 min-h-7 flex items-center justify-center rounded-md disabled:opacity-50 ${
-                          isOwn
+                        className={`${actionSize} flex items-center justify-center rounded-md disabled:opacity-50 ${
+                          onDark
+                            ? 'text-tsure-on-primary hover:bg-white/10'
+                            : isOwn
                             ? 'text-tsure-on-primary/70 hover:text-tsure-on-primary hover:bg-white/10'
                             : 'text-tsure-muted hover:text-tsure-primary hover:bg-tsure-surface-hover'
                         }`}
@@ -151,7 +158,7 @@ export default function FeedbackMessageList({
                         type="button"
                         onClick={() => onDeleteMessage(message)}
                         disabled={Boolean(busyMessageId)}
-                        className={`min-w-7 min-h-7 flex items-center justify-center rounded-md disabled:opacity-50 ${
+                        className={`${actionSize} flex items-center justify-center rounded-md disabled:opacity-50 ${
                           isOwn
                             ? 'text-red-200 hover:text-white hover:bg-red-500/30'
                             : 'text-red-600 hover:text-red-800 hover:bg-red-50'
@@ -167,7 +174,7 @@ export default function FeedbackMessageList({
             </div>
 
             <span
-              className={`text-[11px] text-tsure-muted tabular-nums mt-1 px-1 ${
+              className={`${onDark ? 'text-xs text-tsure-border' : 'text-[11px] text-tsure-muted'} tabular-nums mt-1 px-1 ${
                 isOwn ? 'text-right' : 'text-left'
               }`}
             >
