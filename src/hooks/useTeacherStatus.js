@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { doc, getDoc } from 'firebase/firestore';
-import { db } from '../firebase';
+import { getTeacher } from '../services/firestore/teacherService';
 import { useAuth } from '../contexts/AuthContext';
 import { getProfile } from '../services/firestore/userService';
 
@@ -26,10 +25,9 @@ export function useTeacherStatus() {
     const verify = async () => {
       setLoading(true);
       try {
-        const snap = await getDoc(doc(db, 'teachers', email));
+        const data = await getTeacher(email);
         if (!active) return;
-        if (snap.exists()) {
-          const data = snap.data();
+        if (data) {
           let resolvedSchoolId = data.schoolId || null;
           if (!resolvedSchoolId) {
             const profile = await getProfile(email);

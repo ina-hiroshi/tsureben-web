@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { doc, getDoc } from 'firebase/firestore';
 import { useNavigate } from 'react-router-dom';
 import {
   matchesTeacherStudentFilter,
@@ -13,7 +12,7 @@ import SectionTitle from '../components/ui/SectionTitle';
 import LoadingOverlay from '../components/ui/LoadingOverlay';
 import StudyPresenceGrid from '../components/StudyPresenceGrid';
 import { TEACHER_PRESENCE_EMPTY } from '../content/emptyStatePresets';
-import { db } from '../firebase';
+import { getSchool } from '../services/firestore/schoolService';
 
 function enrichActiveUsers(activeUsers, studentsByEmail) {
   return activeUsers.map((user) => {
@@ -56,9 +55,9 @@ export default function TeacherLivePresencePage() {
       setSchoolName('');
       return;
     }
-    getDoc(doc(db, 'schools', effectiveSchoolId))
-      .then((snap) => {
-        setSchoolName(snap.exists() ? snap.data().name || effectiveSchoolId : effectiveSchoolId);
+    getSchool(effectiveSchoolId)
+      .then((school) => {
+        setSchoolName(school?.name || effectiveSchoolId);
       })
       .catch(() => setSchoolName(effectiveSchoolId));
   }, [effectiveSchoolId]);

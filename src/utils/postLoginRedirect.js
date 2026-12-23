@@ -1,5 +1,5 @@
-import { doc, getDoc } from 'firebase/firestore';
-import { db } from '../firebase';
+import { getTeacher } from '../services/firestore/teacherService';
+import { getProfile } from '../services/firestore/userService';
 import { isWebPlatform } from './platformAccess';
 
 const POST_LOGIN_RETURN_URL_KEY = 'postLoginReturnUrl';
@@ -23,12 +23,11 @@ export function peekPostLoginReturnUrl() {
 export async function resolveDefaultPostLoginPath(email) {
   if (!email) return '/home';
   try {
-    const snap = await getDoc(doc(db, 'teachers', email.trim().toLowerCase()));
-    if (snap.exists()) return '/teacher';
+    if (await getTeacher(email)) return '/teacher';
 
     if (isWebPlatform()) {
-      const userSnap = await getDoc(doc(db, 'users', email.trim().toLowerCase()));
-      const registrationType = userSnap.data()?.registrationType;
+      const profile = await getProfile(email);
+      const registrationType = profile?.registrationType;
       if (registrationType === 'school_provisioned') return '/home';
       return null;
     }

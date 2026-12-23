@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import {
   updatePassword,
 } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
-import { auth, db } from '../firebase';
+import { auth } from '../firebase';
+import { getSchool } from '../services/firestore/schoolService';
 import { useAuth } from '../contexts/AuthContext';
 import { useStudentProfile } from '../contexts/StudentProfileContext';
 import { getProfile, updateProfile } from '../services/firestore/userService';
@@ -85,9 +85,8 @@ export default function SchoolOnboardingPage() {
         setShareScope(p.shareScope || '学年のみ');
         setMateScope(p.mateScope || '学内のみ');
         if (p.schoolId) {
-          const schoolSnap = await getDoc(doc(db, 'schools', p.schoolId));
+          const schoolData = await getSchool(p.schoolId);
           if (active) {
-            const schoolData = schoolSnap.exists() ? schoolSnap.data() : null;
             setSchoolName(schoolData?.name || '');
             setIsLegacyFreeSchool(schoolData?.billing?.plan === 'legacy_free');
           }

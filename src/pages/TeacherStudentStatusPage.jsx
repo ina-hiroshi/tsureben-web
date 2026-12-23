@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { doc, getDoc } from 'firebase/firestore';
 import { useTeacherWorkspace } from '../contexts/TeacherWorkspaceContext';
 import { fetchStudentsForSchool } from '../services/firestore/userService';
 import { getRecentStudySummaries } from '../services/firestore/logService';
@@ -13,7 +12,7 @@ import Modal from '../components/ui/Modal';
 import FilterSelect from '../components/ui/FilterSelect';
 import SuggestInput from '../components/ui/SuggestInput';
 import StudentStatusDashboardPanel from '../components/teacher/StudentStatusDashboardPanel';
-import { db } from '../firebase';
+import { getSchool } from '../services/firestore/schoolService';
 import {
   accountStatusBadgeClass,
   buildTeacherMateSummary,
@@ -129,9 +128,9 @@ export default function TeacherStudentStatusPage() {
       setSchoolName('');
       return;
     }
-    getDoc(doc(db, 'schools', effectiveSchoolId))
-      .then((snap) => {
-        setSchoolName(snap.exists() ? snap.data().name || effectiveSchoolId : effectiveSchoolId);
+    getSchool(effectiveSchoolId)
+      .then((school) => {
+        setSchoolName(school?.name || effectiveSchoolId);
       })
       .catch(() => setSchoolName(effectiveSchoolId));
   }, [effectiveSchoolId]);

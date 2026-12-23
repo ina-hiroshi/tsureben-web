@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { doc, getDoc } from 'firebase/firestore';
 import { useAuth } from '../contexts/AuthContext';
 import { useStudentProfile } from '../contexts/StudentProfileContext';
-import { db } from '../firebase';
+import { getTeacher } from '../services/firestore/teacherService';
 import { isWebPlatform } from '../utils/platformAccess';
 import { needsSchoolOnboarding } from '../utils/schoolOnboarding';
 import { setPostLoginReturnUrl } from '../utils/postLoginRedirect';
@@ -45,9 +44,9 @@ export default function ProtectedRoute({
     const verifyTeacher = async () => {
       setCheckingTeacher(true);
       try {
-        const teacherDoc = await getDoc(doc(db, 'teachers', email));
+        const teacher = await getTeacher(email);
         if (!active) return;
-        setTeacherSnap(teacherDoc.exists() ? teacherDoc.data() : null);
+        setTeacherSnap(teacher);
         setError(null);
       } catch (err) {
         console.error('ProtectedRoute teacher check failed:', err);

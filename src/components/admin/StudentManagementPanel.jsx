@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { doc, getDoc } from 'firebase/firestore';
-import { db } from '../../firebase';
+import { getSchool } from '../../services/firestore/schoolService';
 import { adminResetStudentPassword } from '../../services/authApi';
 import { fetchStudentsForSchool, uniqueSorted } from '../../utils/adminStudents';
 import { useUiFeedback } from '../../contexts/UiFeedbackContext';
@@ -126,12 +125,12 @@ export default function StudentManagementPanel({ schoolId, refreshKey = 0 }) {
     }
     setLoading(true);
     try {
-      const [list, schoolSnap] = await Promise.all([
+      const [list, school] = await Promise.all([
         fetchStudentsForSchool(schoolId),
-        getDoc(doc(db, 'schools', schoolId)),
+        getSchool(schoolId),
       ]);
       setStudents(list);
-      setSchoolName(schoolSnap.exists() ? schoolSnap.data()?.name || '' : '');
+      setSchoolName(school?.name || '');
     } catch (err) {
       console.error('Failed to load students:', err);
       setStudents([]);

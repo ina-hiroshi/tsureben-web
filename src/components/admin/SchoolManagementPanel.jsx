@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { collection, getDocs } from 'firebase/firestore';
-import { db } from '../../firebase';
+import { listSchools } from '../../services/firestore/schoolService';
 import { createLegacyFreeSchool } from '../../services/billingApi';
 import { useTeacherStatus } from '../../hooks/useTeacherStatus';
 import { useUiFeedback } from '../../contexts/UiFeedbackContext';
@@ -22,8 +21,7 @@ export default function SchoolManagementPanel({
   const [loading, setLoading] = useState(false);
 
   const loadSchools = async () => {
-    const snap = await getDocs(collection(db, 'schools'));
-    setSchools(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+    setSchools(await listSchools());
   };
 
   useEffect(() => {

@@ -1,6 +1,6 @@
 import { Capacitor } from '@capacitor/core';
-import { doc, getDoc } from 'firebase/firestore';
-import { db } from '../firebase';
+import { getTeacher } from '../services/firestore/teacherService';
+import { getProfile } from '../services/firestore/userService';
 
 export const isNativeApp = () => Capacitor.isNativePlatform();
 
@@ -21,8 +21,7 @@ export const isNativeMobile = () => isIOSNative() || isAndroidNative();
 export async function isTeacherEmail(email) {
   if (!email) return false;
   try {
-    const snap = await getDoc(doc(db, 'teachers', email.trim().toLowerCase()));
-    return snap.exists();
+    return (await getTeacher(email)) !== null;
   } catch (err) {
     console.error('Failed to check teacher status:', err);
     return false;
@@ -32,9 +31,8 @@ export async function isTeacherEmail(email) {
 export async function getUserRegistrationType(email) {
   if (!email) return null;
   try {
-    const snap = await getDoc(doc(db, 'users', email.trim().toLowerCase()));
-    if (!snap.exists()) return null;
-    return snap.data()?.registrationType ?? null;
+    const profile = await getProfile(email);
+    return profile?.registrationType ?? null;
   } catch (err) {
     console.error('Failed to get registration type:', err);
     return null;

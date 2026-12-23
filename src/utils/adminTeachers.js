@@ -1,10 +1,8 @@
-import { collection, getDocs } from 'firebase/firestore';
-import { db } from '../firebase';
+import { listTeachers } from '../services/firestore/teacherService';
 
 export async function fetchTeachersForSchool(schoolId) {
-  const snap = await getDocs(collection(db, 'teachers'));
-  return snap.docs
-    .map((d) => ({ email: d.id, ...d.data() }))
+  const teachers = await listTeachers();
+  return teachers
     .filter((t) => t.schoolId === schoolId)
     .sort((a, b) => a.email.localeCompare(b.email));
 }
