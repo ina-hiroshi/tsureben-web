@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { insertEntry, recomputeAggregates } from './dayEntries.js';
+import { insertEntry, isDateInPeriod, recomputeAggregates, removeEntry } from './dayEntries.js';
 
 test('restores plans in time order without overwriting an existing id', () => {
   const first = { id: 'a', start: '08:00', content: '演習' };
@@ -23,4 +23,31 @@ test('consecutive log restores preserve all entries and rebuild totals by subjec
     bySubject: { 数学: 50, その他: 15 },
   });
   assert.deepEqual(remaining, [third]);
+});
+
+test('a date is visible within the inclusive bounds of the displayed day or period', () => {
+  const day = { startDate: '2026-12-23', endDate: '2026-12-23' };
+  assert.equal(isDateInPeriod('2026-12-23', day), true);
+  assert.equal(isDateInPeriod('2026-12-24', day), false);
+
+  const week = { startDate: '2026-12-28', endDate: '2027-01-03' };
+  for (const date of ['2026-12-28', '2027-01-01', '2027-01-03']) {
+    assert.equal(isDateInPeriod(date, week), true);
+  }
+  assert.equal(isDateInPeriod('2026-12-27', week), false);
+  assert.equal(isDateInPeriod('2027-01-04', week), false);
+});
+
+test('removal returns the stored entry and preserves the original array', () => {
+  const stored = { id: 'a', content: '更新済み' };
+  const other = { id: 'b' };
+  const entries = [stored, other];
+  const removed = removeEntry(entries, 'a');
+  assert.strictEqual(removed.removedEntry, stored);
+  assert.deepEqual(removed.nextEntries, [other]);
+  assert.deepEqual(entries, [stored, other]);
+
+  const missing = removeEntry(entries, 'missing');
+  assert.equal(missing.removedEntry, null);
+  assert.strictEqual(missing.nextEntries, entries);
 });

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { saveWithCatalog } from '../utils/saveWithCatalog';
 import dayjs from 'dayjs';
 import { useAuth } from '../contexts/AuthContext';
@@ -12,7 +12,7 @@ import {
 import { getProfile } from '../services/firestore/userService';
 import { useStudentPeriodData } from '../hooks/useStudentPeriodData';
 import PageLayout from '../components/ui/PageLayout';
-import { recomputeAggregates } from '../utils/dayEntries';
+import { isDateInPeriod, recomputeAggregates } from '../utils/dayEntries';
 import Button from '../components/ui/Button';
 import PeriodNav from '../components/ui/PeriodNav';
 import StudyLogCardList from '../components/StudyLogCardList';
@@ -37,6 +37,7 @@ export default function StudyRecordPage() {
   const [editEntry, setEditEntry] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState(null);
+  const [modalDateKey, setModalDateKey] = useState(null);
 
   const dateKey = selectedDate.format('YYYY-MM-DD');
   const isFutureDate = selectedDate.isAfter(dayjs(), 'day');
@@ -57,10 +58,17 @@ export default function StudyRecordPage() {
 
   const periodDayCount = dayjs(endDate).diff(dayjs(startDate), 'day') + 1;
 
-  const latestView = useRef({ dateKey, periodMode, reload });
-  useEffect(() => {
-    latestView.current = { dateKey, periodMode, reload };
-  }, [dateKey, periodMode, reload]);
+  const latestView = useRef({ email, startDate, endDate, reload });
+  useLayoutEffect(() => {
+    latestView.current = { email, startDate, endDate, reload };
+  }, [email, startDate, endDate, reload]);
+
+  const reloadVisibleDate = (changedDateKey) => {
+    const view = latestView.current;
+    if (view.email === email && isDateInPeriod(changedDateKey, view)) {
+      return view.reload();
+    }
+  };
 
   useEffect(() => {
     if (!email) return;
@@ -84,12 +92,14 @@ export default function StudyRecordPage() {
   const handleEdit = (entry) => {
     setEditEntry(entry);
     setModalMode('edit');
+    setModalDateKey(dateKey);
     setModalOpen(true);
   };
 
   const handleAddManual = () => {
     setEditEntry(null);
     setModalMode('manual');
+    setModalDateKey(dateKey);
     setModalOpen(true);
   };
 
@@ -106,7 +116,7 @@ export default function StudyRecordPage() {
       }
       try {
         await saveWithCatalog(
-          () => addEntry(email, dateKey, {
+          () => addEntry(email, modalDateKey, {
             startTime: fields.startTime || '',
             duration,
             subject: fields.subject,
@@ -118,7 +128,7 @@ export default function StudyRecordPage() {
         );
         toast.success('学習記録を追加しました');
         closeModal();
-        reload();
+        reloadVisibleDate(modalDateKey);
       } catch (err) {
         toast.error(err.message || '追加に失敗しました');
         return false;
@@ -129,7 +139,7 @@ export default function StudyRecordPage() {
     if (modalMode === 'edit') {
       try {
         await saveWithCatalog(
-          () => updateEntry(email, dateKey, editEntry.id, fields),
+          () => updateEntry(email, modalDateKey, editEntry.id, fields),
           () => updateSubjectCatalog(email, fields),
         );
       } catch {
@@ -138,7 +148,7 @@ export default function StudyRecordPage() {
       }
       toast.success('記録を更新しました');
       closeModal();
-      reload();
+      reloadVisibleDate(modalDateKey);
     }
   };
 
@@ -150,33 +160,27 @@ export default function StudyRecordPage() {
   const visibleTotals = recomputeAggregates(visibleEntries);
 
   const handleDelete = async (entry) => {
-    const pending = { email, dateKey, id: entry.id };
+    const entryDateKey = dateKey;
+    const pending = { email, dateKey: entryDateKey, id: entry.id };
     setPendingDeletes((items) => [...items, pending]);
     try {
-      await deleteEntry(email, dateKey, entry.id);
+      const removedEntry = await deleteEntry(email, entryDateKey, entry.id);
+      if (!removedEntry) return;
       toast.action('記録を削除しました', {
         actionLabel: '元に戻す',
         onAction: async () => {
           try {
-            await restoreEntry(email, dateKey, entry);
+            await restoreEntry(email, entryDateKey, removedEntry);
           } catch {
             toast.error('元に戻せませんでした。もう一度お試しください。');
-            await latestView.current.reload();
-            return;
           }
-          const view = latestView.current;
-          if (view.dateKey === dateKey && view.periodMode === 'day') {
-            await view.reload();
-          } else {
-            setPeriodMode('day');
-            setSelectedDate(dayjs(dateKey));
-          }
+          await reloadVisibleDate(entryDateKey);
         },
       });
     } catch {
       toast.error('削除に失敗しました。もう一度お試しください。');
     } finally {
-      await latestView.current.reload();
+      await reloadVisibleDate(entryDateKey);
       setPendingDeletes((items) => items.filter((item) => item !== pending));
     }
   };

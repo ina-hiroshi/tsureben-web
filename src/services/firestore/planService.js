@@ -6,7 +6,7 @@ import {
   getDocs,
   collection,
 } from 'firebase/firestore';
-import { insertEntry } from '../../utils/dayEntries';
+import { insertEntry, removeEntry } from '../../utils/dayEntries';
 import { db } from '../../firebase';
 import { createId } from '../../utils/planUtils';
 
@@ -33,17 +33,18 @@ export async function saveDayPlans(email, dateKey, entries) {
 
 async function changeEntries(email, dateKey, change) {
   const ref = doc(db, 'plans', email, 'days', dateKey);
-  const changed = await runTransaction(db, async (transaction) => {
+  const { changed, removedEntry } = await runTransaction(db, async (transaction) => {
     const entries = (await transaction.get(ref)).data()?.entries || [];
-    const nextEntries = change(entries);
-    if (nextEntries === entries) return false;
+    const { nextEntries, removedEntry = null } = change(entries);
+    if (nextEntries === entries) return { changed: false, removedEntry };
     transaction.set(ref, { entries: nextEntries }, { merge: true });
-    return true;
+    return { changed: true, removedEntry };
   });
   if (changed) {
     notificationQueue = notificationQueue.then(() => refreshPlanNotifications(email));
     await notificationQueue;
   }
+  return removedEntry;
 }
 
 export async function saveEntry(email, dateKey, entry, entryId = null) {
@@ -54,21 +55,20 @@ export async function saveEntry(email, dateKey, entry, entryId = null) {
     const savedEntry = { ...entry, id };
     if (index >= 0) nextEntries[index] = savedEntry;
     else nextEntries.push(savedEntry);
-    return nextEntries.sort((a, b) => (a.start || '').localeCompare(b.start || ''));
+    nextEntries.sort((a, b) => (a.start || '').localeCompare(b.start || ''));
+    return { nextEntries };
   });
   return id;
 }
 
 export async function deleteEntry(email, dateKey, entryId) {
-  await changeEntries(email, dateKey, (entries) =>
-    entries.some(({ id }) => id === entryId)
-      ? entries.filter((entry) => entry.id !== entryId)
-      : entries
-  );
+  return changeEntries(email, dateKey, (entries) => removeEntry(entries, entryId));
 }
 
 export async function restoreEntry(email, dateKey, entry) {
-  await changeEntries(email, dateKey, (entries) => insertEntry(entries, entry, 'start'));
+  await changeEntries(email, dateKey, (entries) => ({
+    nextEntries: insertEntry(entries, entry, 'start'),
+  }));
 }
 
 export async function getDayPlansRange(email, startDate, endDate) {

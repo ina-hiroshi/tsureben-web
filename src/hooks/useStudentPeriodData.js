@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { getDayLogs, getDayRange } from '../services/firestore/logService';
 import { getDayPlans, getDayPlansRange } from '../services/firestore/planService';
 import { flattenDayPlans } from '../utils/planUtils';
@@ -51,8 +51,15 @@ export function useStudentPeriodData(studentEmail, anchorDate, periodMode = 'day
     [startDate, endDate]
   );
 
-  const reload = useCallback(async () => {
+  const generation = useRef(0);
+  const activeReload = useRef(null);
+
+  const reload = useCallback(async function load() {
+    if (activeReload.current !== load) return;
+    const request = ++generation.current;
+    const isLatest = () => request === generation.current;
     if (!studentEmail || !startDate || !endDate) {
+      setLoading(false);
       setPlans([]);
       setDayLogs(EMPTY_LOGS);
       setPlanGroups([]);
@@ -98,6 +105,7 @@ export function useStudentPeriodData(studentEmail, anchorDate, periodMode = 'day
           getDayPlans(studentEmail, startDate),
           getDayLogs(studentEmail, startDate),
         ]);
+        if (!isLatest()) return;
         setPlans(flattenDayPlans(dayPlans));
         setDayLogs({
           entries: logs.entries || [],
@@ -119,6 +127,7 @@ export function useStudentPeriodData(studentEmail, anchorDate, periodMode = 'day
         getDayPlansRange(studentEmail, startDate, endDate),
       ]);
 
+      if (!isLatest()) return;
       const plansByDay = {};
       for (const dateKey of dateKeys) {
         const flat = flattenDayPlans(plansRange[dateKey] || { entries: [] });
@@ -129,6 +138,7 @@ export function useStudentPeriodData(studentEmail, anchorDate, periodMode = 'day
       setPlans([]);
       setDayLogs(EMPTY_LOGS);
     } catch (err) {
+      if (!isLatest()) return;
       console.error('useStudentPeriodData load error:', err);
       setPlans([]);
       setDayLogs(EMPTY_LOGS);
@@ -140,7 +150,7 @@ export function useStudentPeriodData(studentEmail, anchorDate, periodMode = 'day
       setDailyTotals([]);
       setStudyDayCount(0);
     } finally {
-      setLoading(false);
+      if (isLatest()) setLoading(false);
     }
 
     function applyRangeData(logsByDay, plansByDay, keys) {
@@ -160,6 +170,14 @@ export function useStudentPeriodData(studentEmail, anchorDate, periodMode = 'day
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- Reload data when the demo settings change.
   }, [studentEmail, startDate, endDate, periodMode, dateKeys, demoRevision]);
+
+  useLayoutEffect(() => {
+    activeReload.current = reload;
+    return () => {
+      activeReload.current = null;
+      generation.current += 1;
+    };
+  }, [reload]);
 
   useEffect(() => {
     reload();

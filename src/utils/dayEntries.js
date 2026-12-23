@@ -16,3 +16,13 @@ export function recomputeAggregates(entries) {
   }
   return { totalMinutes, bySubject: Object.fromEntries(subjects) };
 }
+
+export function isDateInPeriod(dateKey, { startDate, endDate }) {
+  return dateKey >= startDate && dateKey <= endDate;
+}
+
+export function removeEntry(entries, entryId) {
+  const removedEntry = entries.find(({ id }) => id === entryId) ?? null;
+  const nextEntries = removedEntry ? entries.filter(({ id }) => id !== entryId) : entries;
+  return { nextEntries, removedEntry };
+}

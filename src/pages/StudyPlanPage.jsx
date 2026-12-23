@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import dayjs from 'dayjs';
 import { useAuth } from '../contexts/AuthContext';
 import { getProfile } from '../services/firestore/userService';
 import { deleteEntry, restoreEntry } from '../services/firestore/planService';
 import { useStudentPeriodData } from '../hooks/useStudentPeriodData';
+import { isDateInPeriod } from '../utils/dayEntries';
 import PageLayout from '../components/ui/PageLayout';
 import Button from '../components/ui/Button';
 import PeriodNav from '../components/ui/PeriodNav';
@@ -23,17 +24,23 @@ export default function StudyPlanPage() {
   const [pendingDeletes, setPendingDeletes] = useState([]);
   const [periodMode, setPeriodMode] = useState('day');
   const [subjectCatalog, setSubjectCatalog] = useState({});
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editingEntry, setEditingEntry] = useState(null);
+  const [dialog, setDialog] = useState(null);
 
   const dateKey = selectedDate.format('YYYY-MM-DD');
   const isPeriodView = periodMode !== 'day';
-  const { loading, plans, aggregatedPlans, planDailyOverview, reload } = useStudentPeriodData(email, selectedDate, periodMode);
+  const { loading, plans, aggregatedPlans, planDailyOverview, startDate, endDate, reload } = useStudentPeriodData(email, selectedDate, periodMode);
 
-  const latestView = useRef({ dateKey, periodMode, reload });
-  useEffect(() => {
-    latestView.current = { dateKey, periodMode, reload };
-  }, [dateKey, periodMode, reload]);
+  const latestView = useRef({ email, startDate, endDate, reload });
+  useLayoutEffect(() => {
+    latestView.current = { email, startDate, endDate, reload };
+  }, [email, startDate, endDate, reload]);
+
+  const reloadVisibleDate = (changedDateKey) => {
+    const view = latestView.current;
+    if (view.email === email && isDateInPeriod(changedDateKey, view)) {
+      return view.reload();
+    }
+  };
 
   useEffect(() => {
     if (!email) return;
@@ -43,13 +50,11 @@ export default function StudyPlanPage() {
   }, [email]);
 
   const openNew = () => {
-    setEditingEntry(null);
-    setDialogOpen(true);
+    setDialog({ dateKey, entry: null });
   };
 
   const openEdit = (entry) => {
-    setEditingEntry(entry);
-    setDialogOpen(true);
+    setDialog({ dateKey, entry });
   };
 
   const visibleEntries = plans.filter((entry) =>
@@ -58,34 +63,27 @@ export default function StudyPlanPage() {
     )
   );
 
-  const handleDelete = async (entry) => {
-    const pending = { email, dateKey, id: entry.id };
+  const handleDelete = async (entry, entryDateKey = dateKey) => {
+    const pending = { email, dateKey: entryDateKey, id: entry.id };
     setPendingDeletes((items) => [...items, pending]);
     try {
-      await deleteEntry(email, dateKey, entry.id);
+      const removedEntry = await deleteEntry(email, entryDateKey, entry.id);
+      if (!removedEntry) return;
       toast.action('計画を削除しました', {
         actionLabel: '元に戻す',
         onAction: async () => {
           try {
-            await restoreEntry(email, dateKey, entry);
+            await restoreEntry(email, entryDateKey, removedEntry);
           } catch {
             toast.error('元に戻せませんでした。もう一度お試しください。');
-            await latestView.current.reload();
-            return;
           }
-          const view = latestView.current;
-          if (view.dateKey === dateKey && view.periodMode === 'day') {
-            await view.reload();
-          } else {
-            setPeriodMode('day');
-            setSelectedDate(dayjs(dateKey));
-          }
+          await reloadVisibleDate(entryDateKey);
         },
       });
     } catch {
       toast.error('削除に失敗しました。もう一度お試しください。');
     } finally {
-      await latestView.current.reload();
+      await reloadVisibleDate(entryDateKey);
       setPendingDeletes((items) => items.filter((item) => item !== pending));
     }
   };
@@ -142,14 +140,14 @@ export default function StudyPlanPage() {
 
         {!isPeriodView && (
           <TimeInputDialog
-            open={dialogOpen}
-            onClose={() => setDialogOpen(false)}
+            open={Boolean(dialog)}
+            onClose={() => setDialog(null)}
             email={email}
-            dateKey={dateKey}
-            entry={editingEntry}
+            dateKey={dialog?.dateKey}
+            entry={dialog?.entry}
             subjectCatalog={subjectCatalog}
-            onSaved={reload}
-            onDelete={editingEntry ? () => handleDelete(editingEntry) : undefined}
+            onSaved={() => reloadVisibleDate(dialog.dateKey)}
+            onDelete={dialog?.entry ? () => handleDelete(dialog.entry, dialog.dateKey) : undefined}
           />
         )}
       </div>

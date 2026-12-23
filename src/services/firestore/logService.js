@@ -1,5 +1,5 @@
 import { doc, getDoc, setDoc, runTransaction, getDocs, collection, query, where, documentId } from 'firebase/firestore';
-import { insertEntry, recomputeAggregates } from '../../utils/dayEntries';
+import { insertEntry, removeEntry, recomputeAggregates } from '../../utils/dayEntries';
 import { db } from '../../firebase';
 import { createId } from '../../utils/planUtils';
 
@@ -134,43 +134,42 @@ export async function getDayRange(email, startDate, endDate) {
 
 async function changeEntries(email, dateKey, change) {
   const ref = doc(db, 'logs', email, 'days', dateKey);
-  await runTransaction(db, async (transaction) => {
+  return runTransaction(db, async (transaction) => {
     const entries = (await transaction.get(ref)).data()?.entries || [];
-    const nextEntries = change(entries);
-    if (nextEntries === entries) return;
+    const { nextEntries, removedEntry = null } = change(entries);
+    if (nextEntries === entries) return removedEntry;
     transaction.set(ref, {
       entries: nextEntries,
       ...recomputeAggregates(nextEntries),
     }, { mergeFields: ['entries', 'totalMinutes', 'bySubject'] });
+    return removedEntry;
   });
 }
 
 export async function addEntry(email, dateKey, entry) {
   const id = entry.id || createId();
-  await changeEntries(email, dateKey, (entries) =>
-    [...entries, { ...entry, id }].sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''))
-  );
+  await changeEntries(email, dateKey, (entries) => ({
+    nextEntries: [...entries, { ...entry, id }].sort((a, b) => (a.startTime || '').localeCompare(b.startTime || '')),
+  }));
   return id;
 }
 
 export async function updateEntry(email, dateKey, entryId, patch) {
-  await changeEntries(email, dateKey, (entries) =>
-    entries.some(({ id }) => id === entryId)
+  await changeEntries(email, dateKey, (entries) => ({
+    nextEntries: entries.some(({ id }) => id === entryId)
       ? entries.map((entry) => entry.id === entryId ? { ...entry, ...patch } : entry)
-      : entries
-  );
+      : entries,
+  }));
 }
 
 export async function deleteEntry(email, dateKey, entryId) {
-  await changeEntries(email, dateKey, (entries) =>
-    entries.some(({ id }) => id === entryId)
-      ? entries.filter((entry) => entry.id !== entryId)
-      : entries
-  );
+  return changeEntries(email, dateKey, (entries) => removeEntry(entries, entryId));
 }
 
 export async function restoreEntry(email, dateKey, entry) {
-  await changeEntries(email, dateKey, (entries) => insertEntry(entries, entry, 'startTime'));
+  await changeEntries(email, dateKey, (entries) => ({
+    nextEntries: insertEntry(entries, entry, 'startTime'),
+  }));
 }
 
 export async function updateSubjectCatalog(email, entry) {
