@@ -18,6 +18,7 @@ class PageLoadFallback extends Component {
   }
 
   retry = () => {
+    this.state.error.reset?.(true);
     this.setState({ error: null });
   };
 
@@ -27,7 +28,7 @@ class PageLoadFallback extends Component {
     if (!(error instanceof PageLoadError)) throw error;
 
     return (
-      <main className="mx-auto max-w-xl px-4 py-8">
+      <main className="mx-auto max-w-xl px-4 py-8 text-tsure-on-primary">
         <p role="alert">ページを読み込めませんでした。通信の状態を確かめて、もう一度お試しください。</p>
         <div className="mt-4 flex flex-wrap gap-3">
           <button type="button" className="min-h-touch rounded-lg bg-tsure-accent px-4 text-tsure-primary" onClick={this.retry}>

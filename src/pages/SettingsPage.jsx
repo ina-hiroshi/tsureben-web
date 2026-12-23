@@ -125,8 +125,8 @@ export default function SettingsPage() {
           <SubjectCatalogSettingsCard email={email} loadedProfile={loadedProfile} setHelpId={setHelpId} />
         </div>
 
-        <p className="text-center text-xs text-tsure-muted mt-8 pb-2">
-          <Link to="/privacy" className="underline hover:text-tsure-primary">
+        <p className="text-center text-xs mt-8 pb-2">
+          <Link to="/privacy" className="underline text-tsure-on-primary">
             プライバシーポリシー
           </Link>
         </p>

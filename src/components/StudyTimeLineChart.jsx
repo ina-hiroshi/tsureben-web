@@ -64,6 +64,7 @@ function buildChartDataFromRange(range, days, today = dayjs()) {
     result.push({
       dateKey: key,
       label: d.format('M/D'),
+      compactLabel: i === days - 1 || d.date() === 1 ? d.format('M/D') : d.format('D'),
       weekday: DAY_LABELS[d.day()],
       minutes,
       isToday: i === 0,
@@ -99,6 +100,7 @@ export default function StudyTimeLineChart({
   const average = dark ? CHART_GRID : CHART_AVG;
   const [chartData, setChartData] = useState([]);
   const [mode, setMode] = useState('weekly');
+  const [compactAxis, setCompactAxis] = useState(true);
   const [includeZeroDaysInAverage, setIncludeZeroDaysInAverage] = useState(true);
   const demoRevision = useDemoSettingsRevision();
 
@@ -209,7 +211,11 @@ export default function StudyTimeLineChart({
         />
       ) : (
         <>
-          <ResponsiveContainer width="100%" height={mode === 'weekly' ? 200 : 220}>
+          <ResponsiveContainer
+            width="100%"
+            height={mode === 'weekly' ? 200 : 220}
+            onResize={(width) => setCompactAxis(width <= 375)}
+          >
             <BarChart data={chartData} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
               <CartesianGrid
                 strokeDasharray="3 3"
@@ -222,9 +228,11 @@ export default function StudyTimeLineChart({
                 axisLine={{ stroke: axis }}
                 tickLine={{ stroke: axis }}
                 tick={{ fill: axis, fontSize: 12 }}
-                interval={dark && mode === 'weekly' ? 'preserveStartEnd' : xInterval}
+                interval={compactAxis ? 'preserveStart' : dark && mode === 'weekly' ? 'preserveStartEnd' : xInterval}
+                minTickGap={compactAxis ? 12 : undefined}
                 tickFormatter={(value) => {
                   const item = chartData.find((d) => d.label === value);
+                  if (compactAxis && item) return item.compactLabel;
                   if (mode === 'weekly' && item) return `${value}\n${item.weekday}`;
                   return value;
                 }}
@@ -246,7 +254,7 @@ export default function StudyTimeLineChart({
                   label={{
                     value: '平均',
                     position: 'insideTopRight',
-                    fill: average,
+                    fill: axis,
                     fontSize: 12,
                   }}
                 />

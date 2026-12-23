@@ -2,6 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer utilities {
+  .min-h-dvh {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .h-dvh {
+    height: 100vh;
+    height: 100dvh;
+  }
+}
+
 :root {
   --bottom-chrome: var(--app-mobile-chrome, 0px);
   --safe-top: env(safe-area-inset-top, 0px);

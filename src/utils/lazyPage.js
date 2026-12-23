@@ -40,12 +40,24 @@ export function lazyPage(pageId, load, {
     }
   }
 
-  return async () => {
+  async function reloadAfterRetry() {
+    try {
+      if (isNative()) return false;
+      const response = await fetchIndex('/index.html', { cache: 'no-store' });
+      if (!response.ok) return false;
+      reload();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  return async ({ retry = false } = {}) => {
     let page;
     try {
       page = await load();
     } catch (error) {
-      if (await reloadUpdatedApp()) {
+      if (await (retry ? reloadAfterRetry() : reloadUpdatedApp())) {
         // Keep Suspense pending until the new document replaces this one.
         return new Promise(() => {});
       }
