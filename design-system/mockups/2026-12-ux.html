@@ -220,11 +220,114 @@ body:has(#show-ad:checked) .proposal:not([data-screen^="timer"]) { --ad-height: 
   .tabs { border-top: 2px solid var(--surface); }
   .sheet { border: 2px solid var(--ink); }
 }
+
+.pc-only { display: none; }
+body[data-view="pc"] .pc-only { display: revert; }
+.view-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.view-options [aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+body[data-view="pc"] .comparison {
+  display: block; max-width: 1296px; margin-inline: auto;
+}
+body[data-view="pc"] .frame { aspect-ratio: 1280 / 800; overflow: clip; }
+body[data-view="pc"] .frame > h2 { display: none; }
+body[data-view="pc"] label:has(#show-ad),
+.proposal[data-view="pc"] :is(.app-header, .tabs, .ad) { display: none !important; }
+.proposal[data-view="pc"] {
+  --sidebar-width: 240px;
+  width: 1280px; height: 800px; padding-inline-start: var(--sidebar-width);
+  transform: scale(var(--pc-scale, 1)); transform-origin: top left;
+}
+.proposal[data-view="pc"] .pc-sidebar {
+  position: absolute; inset: 0 auto 0 0; width: var(--sidebar-width);
+  padding: 24px 16px; background: var(--ink); display: flex; flex-direction: column; gap: 24px;
+}
+.pc-sidebar .brand { align-self: flex-start; }
+.pc-sidebar nav, .pc-account { display: grid; gap: 4px; }
+.pc-account { margin-top: auto; }
+.pc-sidebar :is(nav > *, .pc-account > *) {
+  display: flex; align-items: center; min-height: 44px; padding-inline: 12px;
+  border-radius: 8px;
+}
+.pc-sidebar [aria-current="page"] { background: #ede3d2; color: var(--ink); font-weight: 700; }
+.proposal[data-view="pc"] .live { inset: 0 0 auto var(--sidebar-width); }
+.proposal[data-view="pc"] .viewport {
+  margin: 0; padding: 32px; scroll-padding-block: 32px;
+}
+body:has(#show-live:checked) .proposal[data-view="pc"][data-screen="home"] .viewport,
+.proposal[data-view="pc"][data-running]:not([data-screen^="timer-"]) .viewport {
+  padding-top: 76px; scroll-padding-top: 76px;
+}
+.proposal[data-view="pc"] .screen { max-width: 1040px; margin-inline: auto; }
+.proposal[data-view="pc"] .surface { padding-top: 16px; padding-bottom: 0; }
+.proposal[data-view="pc"] .screen:is([data-panel="home"], [data-panel="record"]) {
+  grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px;
+}
+.proposal[data-view="pc"] [data-panel="home"] > :is(.presence, .start, .requests),
+.proposal[data-view="pc"] [data-panel="record"] > :not(.surface) { grid-column: 1 / -1; }
+.proposal[data-view="pc"] [data-panel="home"] > .start { min-height: 64px; }
+.proposal[data-view="pc"] [data-panel="home"] > .daily-plan {
+  padding-top: 16px; border-top: 1px solid var(--line);
+}
+.proposal[data-view="pc"] .clock { max-width: 360px; }
+.proposal[data-view="pc"] .timer-controls { max-width: 480px; }
+.proposal[data-view="pc"] .timer-controls.pair { grid-template-columns: 1fr 1fr; }
+.proposal[data-view="pc"] .screen[data-panel="plan"] {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.proposal[data-view="pc"] [data-panel="plan"] > .add { grid-area: 1 / 2; }
+.proposal[data-view="pc"] [data-panel="plan"] > :is(.dates, .entries) { grid-column: 1 / -1; }
+.proposal[data-view="pc"] .dates { justify-content: flex-start; gap: 16px; margin: 0; }
+.proposal[data-view="pc"] :is(.dates, .modes) span { display: none; }
+.proposal[data-view="pc"] .modes .btn { padding-inline: 12px; }
+.proposal[data-view="pc"] .modes [aria-pressed="true"] { background: var(--ink); color: var(--light); }
+.proposal[data-view="pc"] [data-panel="plan"] .entry {
+  grid-template-columns: 144px minmax(0, 1fr) auto;
+}
+.proposal[data-view="pc"] [data-panel="plan"] .entry > div:first-child { white-space: nowrap; }
+.proposal[data-view="pc"] [data-panel="plan"] .entry > div:nth-child(2) {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: center;
+}
+.proposal[data-view="pc"] .charts svg { max-width: 360px; margin-inline: auto; }
+.proposal[data-view="pc"] #registered-studies { order: 1; }
+.proposal[data-view="pc"] .undo {
+  inset: auto 0 20px var(--sidebar-width); margin-inline: auto; width: 400px;
+}
+.proposal[data-view="pc"] .sheet {
+  inset: 0; margin: auto; width: 480px; height: fit-content;
+  padding: 16px; border-radius: 16px;
+}
+.proposal[data-view="pc"] .sheet-grip { touch-action: auto; cursor: auto; }
+.proposal[data-view="pc"] .sheet-grip::before { display: none; }
+body[data-view="pc"] :is(button, a) {
+  transition: background-color 150ms ease, color 150ms ease, transform 100ms ease-out;
+}
+body[data-view="pc"] :is(.btn, .choices a):hover { background-color: var(--ink); color: var(--light); }
+body[data-view="pc"] :is(.primary, .view-options [aria-pressed="true"]):hover {
+  background-color: var(--bg); color: var(--light);
+}
+.proposal[data-view="pc"] :is(.pc-sidebar a, .entry-actions button):hover { background-color: #ffffff26; }
+.proposal[data-view="pc"] .pc-sidebar [aria-current]:hover { background-color: var(--light); }
+.proposal[data-view="pc"] .viewport a:not(.btn):hover { color: var(--accent); }
+body[data-view="pc"] .is-pressed { transform: none; filter: none; }
+body[data-view="pc"] :is(button, .btn, .choices a).is-pressed { transform: scale(.97); }
+body[data-view="pc"] .start.is-pressed { transform: scale(.99); }
+@media (prefers-reduced-motion: reduce) {
+  body[data-view="pc"] :is(button, a) { transition: background-color 150ms ease, color 150ms ease; }
+  body[data-view="pc"] :is(button, a).is-pressed { transform: none; }
+}
 </style>
 </head>
 <body>
 <header class="controls">
   <h1>連れ勉 画面案</h1>
+  <div class="view-options" role="group" aria-label="端末">
+    <button class="btn" type="button" data-device="mobile">スマホ</button>
+    <button class="btn" type="button" data-device="pc">パソコン</button>
+  </div>
+  <div class="view-options" id="pc-comparison" role="group" aria-label="パソコンの比較" hidden>
+    <button class="btn" type="button" data-version="current">今の画面</button>
+    <button class="btn" type="button" data-version="proposal">案</button>
+  </div>
   <nav class="choices" aria-label="比較する画面">
     <a href="#home" aria-current="page">ホーム</a>
 <a href="#timer-idle">タイマー：計測前</a>
@@ -241,16 +344,36 @@ body:has(#show-ad:checked) .proposal:not([data-screen^="timer"]) { --ad-height: 
 <main class="comparison">
 <section class="frame" aria-labelledby="current-title">
   <h2 id="current-title">今の画面</h2>
-  <img class="current" data-panel="home" src="2026-12-current/current-home.png" width="375" height="812" alt="ホーム">
-  <img class="current" data-panel="timer-idle" src="2026-12-current/current-timer-idle.png" width="375" height="812" alt="タイマー（計測前）" hidden>
-  <img class="current" data-panel="timer-running" src="2026-12-current/current-timer-running.png" width="375" height="812" alt="タイマー（計測中）" hidden>
-  <img class="current" data-panel="timer-paused" src="2026-12-current/current-timer-paused.png" width="375" height="812" alt="タイマー（一時停止中）" hidden>
-  <img class="current" data-panel="plan" src="2026-12-current/current-plan.png" width="375" height="812" alt="学習計画" hidden>
-  <img class="current" data-panel="record" src="2026-12-current/current-record.png" width="375" height="812" alt="学習記録" hidden>
+  <img class="current" data-panel="home" src="2026-12-current/current-home.png" data-pc-src="2026-12-current/current-pc-home.png" width="375" height="812" alt="ホーム">
+  <img class="current" data-panel="timer-idle" src="2026-12-current/current-timer-idle.png" data-pc-src="2026-12-current/current-pc-timer-idle.png" width="375" height="812" alt="タイマー（計測前）" hidden>
+  <img class="current" data-panel="timer-running" src="2026-12-current/current-timer-running.png" data-pc-src="2026-12-current/current-pc-timer-running.png" width="375" height="812" alt="タイマー（計測中）" hidden>
+  <img class="current" data-panel="timer-paused" src="2026-12-current/current-timer-paused.png" data-pc-src="2026-12-current/current-pc-timer-paused.png" width="375" height="812" alt="タイマー（一時停止中）" hidden>
+  <img class="current" data-panel="plan" src="2026-12-current/current-plan.png" data-pc-src="2026-12-current/current-pc-plan.png" width="375" height="812" alt="学習計画" hidden>
+  <img class="current" data-panel="record" src="2026-12-current/current-record.png" data-pc-src="2026-12-current/current-pc-record.png" width="375" height="812" alt="学習記録" hidden>
 </section>
 <section class="frame" aria-labelledby="proposal-title">
   <h2 id="proposal-title">案</h2>
   <div class="phone proposal" data-screen="home">
+    <aside class="pc-sidebar pc-only">
+      <a class="brand" href="#home">TsureBen
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="m20.7 1.3 2 2a2.3 2.3 0 0 1 0 3.3l-2.4 2.4-5.3-5.3 2.4-2.4a2.3 2.3 0 0 1 3.3 0ZM13.7 5l5.3 5.3-2.9 8.4a2 2 0 0 1-1.3 1.3L2.1 24l7.8-7.8a2.2 2.2 0 1 0-1.5-1.5L.6 22.5l3.9-12.7a2 2 0 0 1 1.3-1.3L13.7 5Z"/>
+        </svg>
+      </a>
+      <nav aria-label="メインナビゲーション">
+        <a href="#home" data-tab="home">ホーム</a>
+        <a href="#timer-idle" data-tab="timer">学習タイマー</a>
+        <a href="#plan" data-tab="plan">学習計画</a>
+        <a href="#record" data-tab="record">学習記録</a>
+        <span>連れ勉</span>
+        <span>設定</span>
+        <span>先生からのコメント</span>
+      </nav>
+      <div class="pc-account">
+        <span>みなと さん</span>
+        <span>ログアウト</span>
+      </div>
+    </aside>
     <header class="app-header">
       <details class="menu">
         <summary aria-label="メニュー"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary>
@@ -295,7 +418,7 @@ body:has(#show-ad:checked) .proposal:not([data-screen^="timer"]) { --ad-height: 
           <li><strong><i class="dot japanese"></i>国語</strong><span class="meter" aria-hidden="true"><i class="japanese"></i></span><small>40%</small><span>30分</span></li>
         </ul>
       </section>
-      <section>
+      <section class="daily-plan">
         <div class="section-head"><h3>今日の計画</h3><a href="#plan">計画を見る ›</a></div>
         <ul class="entries">
         <li class="entry">
@@ -385,9 +508,13 @@ body:has(#show-ad:checked) .proposal:not([data-screen^="timer"]) { --ad-height: 
 <div class="screen" data-panel="plan" hidden>
       <div class="section-head">
         <h3 class="page-title">学習計画</h3>
-        <div class="modes" aria-label="表示単位"><span aria-current="true">日</span><span>週</span><span>月</span></div>
+        <div class="modes" aria-label="表示単位"><span aria-current="true">日</span><span>週</span><span>月</span>
+          <button class="btn pc-only" type="button" data-period="day" aria-pressed="true">日</button>
+          <button class="btn pc-only" type="button" data-period="week" aria-pressed="false">週</button>
+          <button class="btn pc-only" type="button" data-period="month" aria-pressed="false">月</button>
+        </div>
       </div>
-      <div class="dates"><span aria-hidden="true">‹</span><strong>12月23日(水)</strong><span aria-hidden="true">›</span></div>
+      <div class="dates"><span aria-hidden="true">‹</span><strong>12月23日(水)</strong><span aria-hidden="true">›</span><button class="btn pc-only" type="button" data-day="-1">前の日</button><button class="btn pc-only" type="button" data-day="1">次の日</button></div>
       <button class="btn add" type="button">＋ 計画を追加</button>
       <ul class="entries">
         <li class="entry">
@@ -419,7 +546,11 @@ body:has(#show-ad:checked) .proposal:not([data-screen^="timer"]) { --ad-height: 
 <div class="screen" data-panel="record" hidden>
       <div class="section-head">
         <h3 class="page-title">学習記録</h3>
-        <div class="modes" aria-label="表示単位"><span aria-current="true">日</span><span>週</span><span>月</span></div>
+        <div class="modes" aria-label="表示単位"><span aria-current="true">日</span><span>週</span><span>月</span>
+          <button class="btn pc-only" type="button" data-period="day" aria-pressed="true">日</button>
+          <button class="btn pc-only" type="button" data-period="week" aria-pressed="false">週</button>
+          <button class="btn pc-only" type="button" data-period="month" aria-pressed="false">月</button>
+        </div>
       </div>
       <div class="dates"><span aria-hidden="true">‹</span><strong>12月23日(水)</strong><span aria-hidden="true">›</span></div>
       <section class="surface subjects">
@@ -463,6 +594,15 @@ body:has(#show-ad:checked) .proposal:not([data-screen^="timer"]) { --ad-height: 
         </svg>
       </section>
       <button class="btn add" type="button">＋ 計測漏れを追加</button>
+      <ul class="entries pc-only" id="sample-studies">
+        <li class="entry">
+          <div><strong>30分</strong><small>17:10開始</small></div>
+          <div><strong>国語 / 現代文</strong><small>現代文を中心に予習</small></div>
+        </li>
+        <li class="entry">
+          <strong>45分</strong><div><strong>数学 / 三角比</strong></div>
+        </li>
+      </ul>
       </div>
     </div>
     <nav class="tabs" aria-label="メインナビゲーション"><a href="#home" data-tab="home" aria-current="page"><span class="tab-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-7h6v7"/></svg></span>ホーム</a><a href="#timer-idle" data-tab="timer"><span class="tab-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 12V9m6-2 2-2"/></svg></span>タイマー</a><a href="#plan" data-tab="plan"><span class="tab-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-14 5h4m3 0h3"/></svg></span>計画</a><a href="#record" data-tab="record"><span class="tab-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M8 16v-4m5 4V7m5 9v-6"/></svg></span>記録</a><span><span class="tab-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-4m-3-12a4 4 0 0 1 0 8"/><circle cx="9" cy="7" r="4"/></svg></span>連れ勉</span>
@@ -504,6 +644,105 @@ body:has(#show-ad:checked) .proposal:not([data-screen^="timer"]) { --ad-height: 
   const tabs = document.querySelectorAll('[data-tab]');
   const viewport = find('.viewport');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const currentFrame = find('.frame:first-child');
+  const proposalFrame = proposal.closest('.frame');
+  const comparison = find('.comparison');
+  const devices = [...document.querySelectorAll('[data-device]')];
+  const versions = [...document.querySelectorAll('[data-version]')];
+  const currentImages = [...document.querySelectorAll('.current')];
+  const mobileSources = currentImages.map(image => image.getAttribute('src'));
+  let pc = new URLSearchParams(location.search).get('view') === 'pc';
+  let version = 'proposal';
+  let pcScale = 1;
+
+  function fitPreview() {
+    pcScale = Math.min(1, (comparison.clientWidth - 16) / 1280);
+    proposal.style.setProperty('--pc-scale', pcScale);
+  }
+
+  function selectView() {
+    document.body.dataset.view = proposal.dataset.view = pc ? 'pc' : 'mobile';
+    find('#pc-comparison').hidden = !pc;
+    currentFrame.hidden = pc && version !== 'current';
+    proposalFrame.hidden = pc && version !== 'proposal';
+    for (const button of devices) button.setAttribute('aria-pressed', (button.dataset.device === 'pc') === pc);
+    for (const button of versions) button.setAttribute('aria-pressed', button.dataset.version === version);
+    currentImages.forEach((image, index) => {
+      image.src = pc ? image.dataset.pcSrc : mobileSources[index];
+      image.width = pc ? 1280 : 375;
+      image.height = pc ? 800 : 812;
+    });
+    fitPreview();
+    for (const update of updateDates) update();
+  }
+
+  for (const button of devices) button.addEventListener('click', () => {
+    pc = button.dataset.device === 'pc';
+    const url = new URL(location.href);
+    if (pc) url.searchParams.set('view', 'pc');
+    else url.searchParams.delete('view');
+    history.replaceState(null, '', url);
+    selectView();
+  });
+  for (const button of versions) button.addEventListener('click', () => {
+    version = button.dataset.version;
+    selectView();
+  });
+  new ResizeObserver(fitPreview).observe(comparison);
+  const sampleDate = new Date(2026, 11, 23);
+  const dayLabel = new Intl.DateTimeFormat('ja-JP', { month: 'numeric', day: 'numeric', weekday: 'short' });
+  const shortDate = new Intl.DateTimeFormat('ja-JP', { month: 'numeric', day: 'numeric' });
+  const monthLabel = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'long' });
+
+  const updateDates = [...document.querySelectorAll('.screen:has(.modes)')].map(screen => {
+    const date = new Date(sampleDate);
+    const label = screen.querySelector('.dates strong');
+    const mobileLabel = label.textContent;
+    const periods = [...screen.querySelectorAll('[data-period]')];
+    const dayButtons = [...screen.querySelectorAll('[data-day]')];
+    const plan = screen.dataset.panel === 'plan';
+    let period = 'day';
+
+    function update() {
+      const first = new Date(date);
+      const last = new Date(date);
+      if (period === 'week') {
+        first.setDate(date.getDate() - (date.getDay() + 6) % 7);
+        last.setTime(first.getTime());
+        last.setDate(first.getDate() + 6);
+      }
+      if (period === 'month') {
+        first.setDate(1);
+        last.setMonth(date.getMonth() + 1, 0);
+      }
+      const labels = {
+        day: dayLabel.format(date),
+        week: `${shortDate.format(first)}〜${shortDate.format(last)}`,
+        month: monthLabel.format(date),
+      };
+      label.textContent = pc ? labels[period] : mobileLabel;
+      if (plan) screen.querySelector('.entries').hidden = pc && (sampleDate < first || sampleDate > last);
+      for (const button of periods) button.setAttribute('aria-pressed', button.dataset.period === period);
+      for (const button of dayButtons) {
+        const unit = { day: '日', week: '週', month: '月' }[period];
+        button.textContent = `${button.dataset.day === '-1' ? '前' : '次'}の${unit}`;
+      }
+    }
+
+    for (const button of periods) button.addEventListener('click', () => {
+      period = button.dataset.period;
+      update();
+    });
+    for (const button of dayButtons) button.addEventListener('click', () => {
+      const step = Number(button.dataset.day);
+      if (period === 'month') date.setMonth(date.getMonth() + step, 1);
+      else date.setDate(date.getDate() + step * (period === 'week' ? 7 : 1));
+      update();
+    });
+    return update;
+  });
+  selectView();
+
   let screenAnimation;
   let shownScreen;
 
@@ -571,7 +810,7 @@ body:has(#show-ad:checked) .proposal:not([data-screen^="timer"]) { --ad-height: 
     selectScreen();
   }
 
-  find('[data-tab="timer"]').addEventListener('click', event => {
+  for (const link of document.querySelectorAll('[data-tab="timer"]')) link.addEventListener('click', event => {
     event.preventDefault();
     navigate(startedAt !== null ? 'timer-running' : elapsed ? 'timer-paused' : 'timer-idle');
   });
@@ -681,7 +920,7 @@ body:has(#show-ad:checked) .proposal:not([data-screen^="timer"]) { --ad-height: 
         let width = 0;
         starts = cards.map(card => {
           const start = width;
-          width += card.getBoundingClientRect().width + gap;
+          width += card.getBoundingClientRect().width / (pc ? pcScale : 1) + gap;
           return start;
         });
         distance = width;
@@ -718,7 +957,8 @@ body:has(#show-ad:checked) .proposal:not([data-screen^="timer"]) { --ad-height: 
 
     window.addEventListener('pointermove', event => {
       if (pointer?.id !== event.pointerId) return;
-      const delta = event.clientX - pointer.start;
+      const scale = pc ? pcScale : 1;
+      const delta = (event.clientX - pointer.start) / scale;
       if (!pointer.dragging) {
         if (Math.abs(delta) < 10) return;
         list.setPointerCapture(event.pointerId);
@@ -726,7 +966,7 @@ body:has(#show-ad:checked) .proposal:not([data-screen^="timer"]) { --ad-height: 
       }
       const elapsed = event.timeStamp - pointer.time;
       if (event.clientX !== pointer.x) {
-        if (elapsed > 0) pointer.speed = (pointer.x - event.clientX) * 1000 / elapsed;
+        if (elapsed > 0) pointer.speed = (pointer.x - event.clientX) * 1000 / (elapsed * scale);
         pointer.x = event.clientX;
         pointer.time = event.timeStamp;
       }
@@ -796,6 +1036,23 @@ body:has(#show-ad:checked) .proposal:not([data-screen^="timer"]) { --ad-height: 
   let fade;
   let closing = false;
   let drag;
+  let pcDialogAnimations = [];
+
+  function animatePcSheet(close) {
+    if (!pcDialogAnimations.length) {
+      sheet.style.transform = '';
+      backdrop.style.opacity = .48;
+      fade = overlay.animate(close ? [{ opacity: 1 }, { opacity: 0 }] :
+        [{ opacity: 0 }, { opacity: 1 }], { duration: 200, fill: 'forwards' });
+      if (close) fade.onfinish = finishClose;
+      return;
+    }
+    if (!close) return;
+    pcDialogAnimations[0].onfinish = close ? finishClose : null;
+    for (const animation of pcDialogAnimations) {
+      animation.reverse();
+    }
+  }
 
   function paintSheet() {
     sheet.style.transform = `translateY(${position}px)`;
@@ -805,6 +1062,8 @@ body:has(#show-ad:checked) .proposal:not([data-screen^="timer"]) { --ad-height: 
   function finishClose() {
     closing = false;
     overlay.hidden = true;
+    for (const animation of pcDialogAnimations) animation.cancel();
+    pcDialogAnimations = [];
     for (const element of [...background, ...comparisonBackground]) element.inert = false;
     (restoreFocus?.closest('[hidden]') ? viewport : restoreFocus)?.focus();
   }
@@ -813,6 +1072,10 @@ body:has(#show-ad:checked) .proposal:not([data-screen^="timer"]) { --ad-height: 
     closing = close;
     cancelAnimationFrame(frame);
     fade?.cancel();
+    if (pc) {
+      animatePcSheet(close);
+      return;
+    }
     if (reducedMotion.matches) {
       sheet.style.transform = '';
       backdrop.style.opacity = .48;
@@ -854,7 +1117,23 @@ body:has(#show-ad:checked) .proposal:not([data-screen^="timer"]) { --ad-height: 
     for (const element of [...background, ...comparisonBackground]) element.inert = true;
     position = sheet.offsetHeight;
     velocity = 0;
-    if (!reducedMotion.matches) paintSheet();
+    if (pc) {
+      sheet.style.transform = '';
+      backdrop.style.opacity = .48;
+      const dialog = sheet.getBoundingClientRect();
+      const button = trigger.getBoundingClientRect();
+      const x = (button.left + button.width / 2 - dialog.left) / pcScale;
+      const y = (button.top + button.height / 2 - dialog.top) / pcScale;
+      sheet.style.transformOrigin = `${x}px ${y}px`;
+      for (const animation of pcDialogAnimations) animation.cancel();
+      if (!reducedMotion.matches) {
+        const timing = { duration: 180, fill: 'both' };
+        pcDialogAnimations = [
+          overlay.animate([{ opacity: 0 }, { opacity: 1 }], timing),
+          sheet.animate([{ transform: 'scale(.97)' }, { transform: 'scale(1)' }], timing),
+        ];
+      }
+    } else if (!reducedMotion.matches) paintSheet();
     title.focus({ preventScroll: true });
     animateSheet(false);
   }
@@ -886,7 +1165,7 @@ body:has(#show-ad:checked) .proposal:not([data-screen^="timer"]) { --ad-height: 
   });
 
   grip.addEventListener('pointerdown', event => {
-    if (reducedMotion.matches || !event.isPrimary || event.button !== 0 || drag) return;
+    if (pc || reducedMotion.matches || !event.isPrimary || event.button !== 0 || drag) return;
     grip.setPointerCapture(event.pointerId);
     cancelAnimationFrame(frame);
     drag = { id: event.pointerId, start: event.clientY, origin: position,
@@ -928,7 +1207,7 @@ body:has(#show-ad:checked) .proposal:not([data-screen^="timer"]) { --ad-height: 
   });
   requests.addEventListener('click', event => {
     const button = event.target.closest('button');
-    if (!button || closing) return;
+    if (!button || (closing && !pc)) return;
     const row = button.closest('li');
     const next = row.nextElementSibling ?? row.previousElementSibling;
     row.remove();
@@ -951,7 +1230,7 @@ body:has(#show-ad:checked) .proposal:not([data-screen^="timer"]) { --ad-height: 
 
   form.addEventListener('submit', event => {
     event.preventDefault();
-    if (closing) return;
+    if (closing && !pc) return;
     const data = new FormData(form);
     const entry = document.createElement('li');
     entry.className = 'entry';
