@@ -1,26 +1,52 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 
 const dialogs = [];
+const listeners = new Set();
+const notify = () => listeners.forEach((listener) => listener());
+const hasDialog = () => dialogs.length > 0;
+
+function subscribe(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+export function useHasDialog() {
+  return useSyncExternalStore(subscribe, hasDialog);
+}
 const focusable = 'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable="true"]';
 
-export default function useDialogFocus({ active = true, onEscape, priority = 100 } = {}) {
+export default function useDialogFocus({ active = true, interactive = true, onEscape, priority = 100 } = {}) {
   const dialogRef = useRef(null);
   const initialFocusRef = useRef(null);
   const escapeRef = useRef(onEscape);
+  const interactiveRef = useRef(interactive);
 
   useLayoutEffect(() => {
     escapeRef.current = onEscape;
   }, [onEscape]);
 
   useLayoutEffect(() => {
+    interactiveRef.current = interactive;
+    const panel = dialogRef.current;
+    if (!panel) return;
+    if (!interactive && panel.contains(document.activeElement)) document.activeElement.blur();
+    const highest = dialogs.reduce((top, dialog) =>
+      !top || dialog.priority >= top.priority ? dialog : top, null);
+    if (interactive && highest?.panel === panel) {
+      (initialFocusRef.current || panel).focus({ preventScroll: true });
+    }
+  }, [interactive]);
+
+  useLayoutEffect(() => {
     if (!active) return;
     const panel = dialogRef.current;
     const entry = { priority, panel, previous: document.activeElement };
     dialogs.push(entry);
+    notify();
     const top = () => dialogs.reduce((highest, dialog) =>
       !highest || dialog.priority >= highest.priority ? dialog : highest, null);
     const initial = () => (initialFocusRef.current || panel).focus({ preventScroll: true });
-    if (top() === entry) initial();
+    if (top() === entry && interactiveRef.current) initial();
 
     const root = document.documentElement;
     const body = document.body;
@@ -42,6 +68,10 @@ export default function useDialogFocus({ active = true, onEscape, priority = 100
         escapeRef.current();
       }
       if (event.key !== 'Tab') return;
+      if (!interactiveRef.current) {
+        event.preventDefault();
+        return;
+      }
       const controls = [...panel.querySelectorAll(focusable)].filter((control) =>
         control.tabIndex >= 0 && !control.matches(':disabled') &&
         !control.closest('[inert]') && control.getClientRects().length &&
@@ -49,7 +79,7 @@ export default function useDialogFocus({ active = true, onEscape, priority = 100
       const index = controls.indexOf(document.activeElement);
       if (index >= 0 && (event.shiftKey ? index > 0 : index < controls.length - 1)) return;
       event.preventDefault();
-      const next = controls.at(event.shiftKey ? -1 : 0);
+      const next = controls[event.shiftKey ? controls.length - 1 : 0];
       if (next) next.focus();
       else initial();
     };
@@ -58,6 +88,7 @@ export default function useDialogFocus({ active = true, onEscape, priority = 100
     return () => {
       const wasTop = top() === entry;
       dialogs.splice(dialogs.indexOf(entry), 1);
+      notify();
       window.removeEventListener('keydown', capture, true);
       window.removeEventListener('keydown', keydown);
       for (const dialog of dialogs) {

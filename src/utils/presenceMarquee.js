@@ -20,5 +20,5 @@ export function stepOffset(offset, starts, direction) {
   for (let i = starts.length - 1; i >= 0; i -= 1) {
     if (starts[i] < offset - 0.01) return starts[i];
   }
-  return starts.at(-1) ?? 0;
+  return starts[starts.length - 1] ?? 0;
 }

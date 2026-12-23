@@ -10,6 +10,11 @@ const PANEL_WIDTH = {
   wide: 'md:max-w-3xl lg:max-w-4xl',
 };
 
+function blockInteraction(event) {
+  event.preventDefault();
+  event.stopPropagation();
+}
+
 export default function Modal({
   open,
   onClose,
@@ -28,6 +33,7 @@ export default function Modal({
   const onExited = useCallback(() => setRetained(null), []);
   const { dialogRef, initialFocusRef } = useDialogFocus({
     active: present,
+    interactive: open,
     onEscape: open && showHeaderClose ? onClose : undefined,
   });
   const { overlayRef, backdropRef, gripHandlers } = useSheetMotion({
@@ -37,7 +43,11 @@ export default function Modal({
   if (!present) return null;
 
   return createPortal(
-    <div ref={overlayRef} className="fixed inset-x-0 top-0 z-[100] flex items-end justify-center overflow-hidden md:items-center md:px-4">
+    <div
+      ref={overlayRef}
+      className="fixed inset-x-0 top-0 z-[100] flex items-end justify-center overflow-hidden md:items-center md:px-4"
+      style={{ paddingTop: 'var(--dialog-toast-clearance, 0px)' }}
+    >
       <div
         ref={backdropRef}
         className="absolute inset-0 touch-none bg-black"
@@ -49,16 +59,21 @@ export default function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        tabIndex={-1}
-        className={`relative flex w-full flex-col overflow-hidden rounded-t-2xl bg-tsure-surface shadow-tsure-raised md:rounded-2xl ${PANEL_WIDTH[size] || PANEL_WIDTH.default} ${fullScreenMobile ? 'h-[min(90dvh,100%)] md:h-auto' : ''}`}
+        tabIndex={open ? -1 : undefined}
+        aria-hidden={!open || undefined}
+        inert={!open || undefined}
+        onClickCapture={open ? undefined : blockInteraction}
+        onKeyDownCapture={open ? undefined : blockInteraction}
+        className={`relative flex w-full flex-col overflow-hidden rounded-t-2xl bg-tsure-surface shadow-tsure-raised md:rounded-2xl ${PANEL_WIDTH[size] || PANEL_WIDTH.default} ${fullScreenMobile ? 'h-[90%] md:h-auto' : ''}`}
         style={{
-          maxHeight: 'min(90dvh, calc(100% - var(--safe-top, env(safe-area-inset-top, 0px))))',
+          maxHeight: 'min(90%, calc(100% - var(--safe-top, env(safe-area-inset-top, 0px))))',
+          pointerEvents: open ? undefined : 'none',
           paddingBottom: 'var(--safe-bottom, env(safe-area-inset-bottom, 0px))',
         }}
       >
-        <header className="flex shrink-0 items-center gap-2 border-b border-tsure-border px-4">
+        <header style={{ visibility: open ? undefined : 'hidden' }} className="flex shrink-0 items-center gap-2 border-b border-tsure-border px-4">
           <div
-            {...(showHeaderClose ? gripHandlers : {})}
+            {...(open && showHeaderClose ? gripHandlers : {})}
             className={`flex min-h-touch flex-1 flex-col justify-center py-2 md:py-3 ${showHeaderClose ? 'touch-none select-none md:touch-auto motion-safe:cursor-grab md:cursor-auto' : ''}`}
           >
             {showHeaderClose && <span aria-hidden="true" className="mb-2 h-1 w-9 self-center rounded-full bg-tsure-muted md:hidden" />}
@@ -77,7 +92,7 @@ export default function Modal({
             </button>
           )}
         </header>
-        <div data-dialog-content className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
+        <div data-dialog-content style={{ visibility: open ? undefined : 'hidden' }} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
           {open ? children : retained.children}
         </div>
       </div>

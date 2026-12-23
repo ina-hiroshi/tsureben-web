@@ -1,6 +1,23 @@
 import { useLayoutEffect, useRef } from 'react';
 import { projectRelease, resistUpward, stepSpring } from '../../utils/spring';
 
+export function observeViewport(update) {
+  const viewport = window.visualViewport;
+  const resize = () => update(viewport?.offsetTop ?? 0, viewport?.height ?? window.innerHeight);
+  resize();
+  const targets = viewport ? [window, viewport] : [window];
+  for (const target of targets) {
+    target.addEventListener('resize', resize);
+    target.addEventListener('scroll', resize);
+  }
+  return () => {
+    for (const target of targets) {
+      target.removeEventListener('resize', resize);
+      target.removeEventListener('scroll', resize);
+    }
+  };
+}
+
 export default function useSheetMotion({ open, present, onClose, onExited, draggable, dialogRef }) {
   const overlayRef = useRef(null);
   const backdropRef = useRef(null);
@@ -15,10 +32,9 @@ export default function useSheetMotion({ open, present, onClose, onExited, dragg
     const state = motion.current;
     const desktop = window.matchMedia('(min-width: 768px)');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const viewport = window.visualViewport;
-    const resize = () => {
-      overlay.style.top = `${viewport?.offsetTop ?? 0}px`;
-      overlay.style.height = viewport ? `${viewport.height}px` : '100dvh';
+    const stopObservingViewport = observeViewport((top, height) => {
+      overlay.style.top = `${top}px`;
+      overlay.style.height = `${height}px`;
       const focused = document.activeElement;
       if (panel.contains(focused) && focused.matches('input, textarea, select, [contenteditable="true"]')) {
         const field = focused.getBoundingClientRect();
@@ -27,7 +43,7 @@ export default function useSheetMotion({ open, present, onClose, onExited, dragg
           content.scrollTop += field.bottom - content.getBoundingClientRect().bottom + 12;
         }
       }
-    };
+    });
 
     function paint() {
       if (desktop.matches || reduced.matches) {
@@ -46,16 +62,16 @@ export default function useSheetMotion({ open, present, onClose, onExited, dragg
       cancelAnimationFrame(state.frame);
       const fade = desktop.matches || reduced.matches;
       const height = panel.offsetHeight;
-      const target = open ? 0 : height;
       state.position ??= (1 - state.progress) * height;
       let previous = performance.now();
       function tick(now) {
+        const target = open ? 0 : panel.offsetHeight;
         const elapsed = Math.max(0, now - previous);
         previous = now;
         if (fade) {
           const delta = elapsed / (reduced.matches ? 200 : 180);
           state.progress = open ? Math.min(1, state.progress + delta) : Math.max(0, state.progress - delta);
-          state.position = (1 - state.progress) * height;
+          state.position = (1 - state.progress) * panel.offsetHeight;
         } else {
           Object.assign(state, stepSpring(state.position, state.velocity, target, Math.min(elapsed / 1000, 0.032)));
         }
@@ -79,19 +95,15 @@ export default function useSheetMotion({ open, present, onClose, onExited, dragg
       state.position = null;
       animate();
     };
-    resize();
     animate();
     desktop.addEventListener('change', changeMode);
     reduced.addEventListener('change', changeMode);
-    viewport?.addEventListener('resize', resize);
-    viewport?.addEventListener('scroll', resize);
     return () => {
       gesture.current = null;
       cancelAnimationFrame(state.frame);
       desktop.removeEventListener('change', changeMode);
       reduced.removeEventListener('change', changeMode);
-      viewport?.removeEventListener('resize', resize);
-      viewport?.removeEventListener('scroll', resize);
+      stopObservingViewport();
     };
   }, [open, present, onExited, draggable, dialogRef]);
 

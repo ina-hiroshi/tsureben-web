@@ -49,7 +49,7 @@ function PresenceScrollTrack({ users, onUserClick }) {
       tabIndex={0}
       role="group"
       aria-label="一緒に勉強中"
-      className="overflow-clip touch-pan-y select-none [mask-image:linear-gradient(to_right,transparent,black_1rem,black_calc(100%_-_1rem),transparent)]"
+      className="overflow-hidden supports-[overflow:clip]:overflow-clip touch-pan-y select-none [-webkit-mask-image:linear-gradient(to_right,transparent,black_1rem,black_calc(100%_-_1rem),transparent)] [mask-image:linear-gradient(to_right,transparent,black_1rem,black_calc(100%_-_1rem),transparent)]"
     >
       <div ref={trackRef} className="flex w-max">
         {Array.from({ length: copies + 1 }, (_, index) => (
@@ -101,7 +101,7 @@ export default function StudyPresenceGrid({
       ) : shouldScroll ? (
         <PresenceScrollTrack users={users} onUserClick={onUserClick} />
       ) : (
-        <div className="flex overflow-x-auto [justify-content:safe_center]">
+        <div className="flex overflow-x-auto supports-[justify-content:safe_center]:[justify-content:safe_center]">
           <div className="flex w-max shrink-0 gap-3">
             {users.map((user) => (
               <PresenceChip key={user.email} user={user} onClick={onUserClick} />

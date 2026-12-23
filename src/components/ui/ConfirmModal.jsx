@@ -1,6 +1,7 @@
-import { useId } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import useDialogFocus from './useDialogFocus';
+import { observeViewport } from './useSheetMotion';
 
 export default function ConfirmModal({
   title,
@@ -12,6 +13,14 @@ export default function ConfirmModal({
   onCancel,
 }) {
   const titleId = useId();
+  const overlayRef = useRef(null);
+  useLayoutEffect(() => {
+    const overlay = overlayRef.current;
+    return observeViewport((top, height) => {
+      overlay.style.top = `${top}px`;
+      overlay.style.height = `${height}px`;
+    });
+  }, []);
   const { dialogRef, initialFocusRef } = useDialogFocus({ onEscape: onCancel, priority: 110 });
   const confirmClass =
     tone === 'danger'
@@ -20,9 +29,10 @@ export default function ConfirmModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center p-4"
+      ref={overlayRef}
+      className="fixed inset-x-0 top-0 z-[110] flex items-end sm:items-center justify-center p-4"
       style={{
-        paddingTop: 'calc(1rem + var(--safe-top))',
+        paddingTop: 'var(--dialog-toast-clearance, calc(1rem + var(--safe-top)))',
         paddingBottom: 'calc(1rem + var(--safe-bottom))',
       }}
     >
@@ -39,11 +49,11 @@ export default function ConfirmModal({
         aria-labelledby={titleId}
         ref={dialogRef}
         tabIndex={-1}
-        className="relative w-full max-w-md bg-tsure-surface border border-tsure-border rounded-2xl shadow-2xl overflow-hidden"
+        className="relative flex max-h-[calc(100%-var(--safe-bottom))] w-full max-w-md flex-col bg-tsure-surface border border-tsure-border rounded-2xl shadow-2xl overflow-hidden"
         style={{ marginBottom: 'var(--safe-bottom)' }}
       >
-        <div className="h-1.5 bg-tsure-primary" />
-        <div className="p-6">
+        <div className="h-1.5 shrink-0 bg-tsure-primary" />
+        <div className="min-h-0 overflow-y-auto p-6">
           <h2 id={titleId} className="text-lg font-bold text-tsure-primary mb-3">
             {title}
           </h2>

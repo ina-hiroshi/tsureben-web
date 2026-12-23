@@ -1,7 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 import AppIcon from './AppIcon';
+import { useHasDialog } from './useDialogFocus';
+import { observeViewport } from './useSheetMotion';
 
 const TYPE_STYLES = {
   success: {
@@ -26,7 +28,7 @@ const TYPE_STYLES = {
   },
 };
 
-function ActionToast({ toast, onDismiss }) {
+function ActionToast({ toast, onDismiss, dialogPresent }) {
   const { id, message, action: { actionLabel, onAction, durationMs } } = toast;
   const clock = useRef({ remaining: durationMs, pauses: new Set(), invoked: false });
 
@@ -74,6 +76,7 @@ function ActionToast({ toast, onDismiss }) {
       <span role="status" className="min-w-0 flex-1 whitespace-pre-wrap break-words font-medium">{message}</span>
       <button
         type="button"
+        tabIndex={dialogPresent ? -1 : undefined}
         className="min-h-touch min-w-touch shrink-0 rounded-lg px-3 font-semibold underline hover:bg-tsure-surface hover:text-tsure-primary"
         onClick={() => {
           if (clock.current.invoked) return;
@@ -89,17 +92,47 @@ function ActionToast({ toast, onDismiss }) {
 }
 
 export default function ToastContainer({ toasts, onDismiss }) {
+  const actionStackRef = useRef(null);
+  const dialogPresent = useHasDialog();
+  const actionToasts = toasts.filter((toast) => toast.action);
+  const reserveSpace = dialogPresent && actionToasts.length > 0;
+
+  useLayoutEffect(() => {
+    if (!reserveSpace) return;
+    const stack = actionStackRef.current;
+    const root = document.documentElement;
+    const property = '--dialog-toast-clearance';
+    const updateClearance = () => {
+      root.style.setProperty(property, `calc(var(--safe-top, env(safe-area-inset-top, 0px)) + ${stack.offsetHeight + 24}px)`);
+    };
+    const resize = new ResizeObserver(updateClearance);
+    resize.observe(stack);
+    updateClearance();
+    const stopObservingViewport = observeViewport((top) => {
+      stack.style.setProperty('--toast-viewport-top', `${top}px`);
+    });
+    return () => {
+      stopObservingViewport();
+      resize.disconnect();
+      stack.style.removeProperty('--toast-viewport-top');
+      root.style.removeProperty(property);
+    };
+  }, [reserveSpace]);
+
   if (toasts.length === 0) return null;
 
   return (
     <>
       {createPortal(
         <div
+          ref={actionStackRef}
           className="pointer-events-none fixed inset-x-0 z-[115] flex flex-col items-center gap-2 px-4"
-          style={{ bottom: 'calc(var(--bottom-chrome, 0px) + 12px)' }}
+          style={dialogPresent
+            ? { top: 'calc(var(--toast-viewport-top, 0px) + var(--safe-top, env(safe-area-inset-top, 0px)) + 12px)' }
+            : { bottom: 'calc(var(--bottom-chrome, 0px) + 12px)' }}
         >
-          {toasts.filter((toast) => toast.action).map((toast) => (
-            <ActionToast key={toast.id} toast={toast} onDismiss={onDismiss} />
+          {actionToasts.map((toast) => (
+            <ActionToast key={toast.id} toast={toast} onDismiss={onDismiss} dialogPresent={dialogPresent} />
           ))}
         </div>,
         document.body
