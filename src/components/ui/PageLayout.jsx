@@ -1,5 +1,5 @@
 import { useLayoutEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigationType } from 'react-router-dom';
 import AppHeader from './AppHeader';
 import AppSidebar from './AppSidebar';
 import BottomTabBar from './BottomTabBar';
@@ -29,6 +29,7 @@ export default function PageLayout({
   const mainWidthClass = MAIN_WIDTH[contentWidth] || MAIN_WIDTH.default;
   const location = useLocation();
   const { pathname } = location;
+  const navigationType = useNavigationType();
   const timer = useStudyTimerOptional();
   const showTimerBar = showNav && timer?.isActive && pathname !== '/pomodoro';
   const { eligible: adEligible } = useAdEligibility();
@@ -47,6 +48,11 @@ export default function PageLayout({
     rootStyle.setProperty('--app-mobile-chrome', mobileChrome);
     return () => rootStyle.removeProperty('--app-mobile-chrome');
   }, [mobileChrome]);
+
+  // 移った先のページは先頭から見せる。「戻る」と再読み込みでは、元の位置を残す。
+  useLayoutEffect(() => {
+    if (navigationType !== 'POP') window.scrollTo(0, 0);
+  }, [pathname, navigationType]);
 
   return (
     <div
@@ -74,6 +80,10 @@ export default function PageLayout({
           {children}
         </main>
         {showTabs && <BottomTabBar aboveAd={showAdSlot} />}
+        {/* 広告の下のセーフエリアに、本文が透けて見えないようにする。 */}
+        {showAdSlot && (
+          <div aria-hidden="true" className="fixed inset-x-0 bottom-0 z-30 h-[var(--app-ad-offset)] bg-[#3a312c]" />
+        )}
         {showAdSlot && <AdBanner key={pathname} />}
       </div>
     </div>
