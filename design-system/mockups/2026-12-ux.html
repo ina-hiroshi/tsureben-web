@@ -744,7 +744,10 @@ body:has(#show-ad:checked) .proposal:not([data-screen^="timer"]) { --ad-height: 
 
     window.addEventListener('pointerup', release);
     window.addEventListener('pointercancel', release);
-    list.addEventListener('lostpointercapture', release);
+    // タッチでは札が先に指を捕まえている。その受け渡しの通知は無視する。
+    list.addEventListener('lostpointercapture', event => {
+      if (event.target === list) release(event);
+    });
     list.addEventListener('pointerenter', event => {
       if (event.pointerType !== 'mouse') return;
       hovered = true;
