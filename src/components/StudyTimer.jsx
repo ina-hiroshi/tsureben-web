@@ -6,6 +6,7 @@ import Button from './ui/Button';
 import { Play, Pause, Square } from 'lucide-react';
 import AppIcon from './ui/AppIcon';
 import StudyContentModal from './StudyContentModal';
+import { getDurationFormDefaults } from '../utils/studyTimerStorage';
 
 export default function StudyTimer({ className = '', large = false }) {
   const {
@@ -25,13 +26,12 @@ export default function StudyTimer({ className = '', large = false }) {
   const [showModal, setShowModal] = useState(false);
 
   const handleEnd = () => {
-    if (status === 'running') void pause();
-    // pause() freezes this render's elapsedMinutes before its presence update.
+    const frozen = status === 'running' ? pause() : elapsedMinutes;
+    if (frozen == null) return;
     setModalInitial({
       ...planPreset,
       startTime: startTimeStr,
-      duration: Math.max(1, Math.round(elapsedMinutes)),
-      showDuration: elapsedMinutes < 0.5,
+      ...getDurationFormDefaults(frozen),
     });
     setShowModal(true);
   };

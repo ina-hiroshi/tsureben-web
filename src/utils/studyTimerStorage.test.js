@@ -8,6 +8,7 @@ import {
   clear,
   isStale,
   computeElapsedMinutes,
+  getDurationFormDefaults,
   formatTimerMmSs,
 } from './studyTimerStorage.js';
 import {
@@ -104,6 +105,18 @@ describe('studyTimerStorage', () => {
       elapsedMinutes: 0,
     });
     assert.ok(elapsed >= 2.9 && elapsed <= 3.1);
+  });
+
+  it('uses the stop time to round duration and decide whether to show the duration field', () => {
+    const startMs = 1000000;
+    const state = { status: 'running', startMs, elapsedMinutes: 0 };
+    const formDefaultsAt = (offsetMs) =>
+      getDurationFormDefaults(computeElapsedMinutes(state, startMs + offsetMs));
+
+    assert.deepEqual(formDefaultsAt(29999), { duration: 1, showDuration: true });
+    assert.deepEqual(formDefaultsAt(30000), { duration: 1, showDuration: false });
+    assert.deepEqual(formDefaultsAt(89999), { duration: 1, showDuration: false });
+    assert.deepEqual(formDefaultsAt(90000), { duration: 2, showDuration: false });
   });
 
   it('returns frozen elapsed minutes while paused', () => {

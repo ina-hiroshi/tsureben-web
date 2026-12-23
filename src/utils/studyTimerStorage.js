@@ -125,15 +125,22 @@ export function loadAnyActive() {
   return null;
 }
 
-export function computeElapsedMinutes(state) {
+export function computeElapsedMinutes(state, nowMs = Date.now()) {
   if (!state) return 0;
   if (state.status === 'paused') {
     return Math.max(0, state.elapsedMinutes);
   }
   if (state.startMs) {
-    return Math.max(0, (Date.now() - state.startMs) / 60000);
+    return Math.max(0, (nowMs - state.startMs) / 60000);
   }
   return Math.max(0, state.elapsedMinutes);
+}
+
+export function getDurationFormDefaults(elapsedMinutes) {
+  return {
+    duration: Math.max(1, Math.round(elapsedMinutes)),
+    showDuration: elapsedMinutes < 0.5,
+  };
 }
 
 export function formatTimerMmSs(elapsedMinutes) {

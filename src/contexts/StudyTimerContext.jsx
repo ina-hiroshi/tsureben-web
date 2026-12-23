@@ -246,20 +246,20 @@ export function StudyTimerProvider({ children }) {
     }
   }, [email, tick]);
 
-  const pause = useCallback(async () => {
-    if (!email || status !== 'running') return;
-    const frozen = elapsedMinutes;
+  const pause = useCallback(() => {
+    const startMs = startMsRef.current;
+    if (!email || status !== 'running' || startMs == null) return;
+    const frozen = studyTimerStorage.computeElapsedMinutes({ status: 'running', startMs });
     startMsRef.current = null;
     setStatus('paused');
     setElapsedMinutes(frozen);
     persistState('paused', frozen, startTimeStr);
 
-    try {
-      await presenceService.pauseSession(email, frozen);
-    } catch (err) {
+    void presenceService.pauseSession(email, frozen).catch((err) => {
       console.error('pauseSession error:', err);
-    }
-  }, [email, status, elapsedMinutes, startTimeStr, persistState]);
+    });
+    return frozen;
+  }, [email, status, startTimeStr, persistState]);
 
   const resume = useCallback(async () => {
     if (!email || status !== 'paused') return;
