@@ -25,6 +25,7 @@ const CHART_ACCENT = '#ffa726';
 const CHART_BAR = '#5a3e28';
 const CHART_GRID = '#c4b5a0';
 const CHART_TEXT = '#5a3e28';
+const CHART_DARK_BAR = '#ede3d2';
 const CHART_AVG = '#8f735a';
 
 function formatDuration(totalMinutes) {
@@ -89,7 +90,13 @@ export default function StudyTimeLineChart({
   refreshKey = 0,
   emptyState = STUDY_TIMELINE_EMPTY,
   emptyAction,
+  tone = 'surface',
 }) {
+  const dark = tone === 'dark';
+  const ink = dark ? 'text-tsure-on-primary' : 'text-tsure-primary';
+  const muted = dark ? 'text-tsure-border' : 'text-tsure-muted';
+  const axis = dark ? CHART_GRID : CHART_TEXT;
+  const average = dark ? CHART_GRID : CHART_AVG;
   const [chartData, setChartData] = useState([]);
   const [mode, setMode] = useState('weekly');
   const [includeZeroDaysInAverage, setIncludeZeroDaysInAverage] = useState(true);
@@ -103,14 +110,19 @@ export default function StudyTimeLineChart({
     const start = today.subtract(days - 1, 'day').format('YYYY-MM-DD');
     const end = today.format('YYYY-MM-DD');
 
+    let active = true;
     async function load() {
       const range = shouldUseDemoStudyData(email)
         ? getDemoStudyRangeData(email, start, end).logsByDay
         : await getDayRange(email, start, end);
-      setChartData(buildChartDataFromRange(range, days, today));
+      if (active) setChartData(buildChartDataFromRange(range, days, today));
     }
 
-    load();
+    load().catch((error) => {
+      if (active) setChartData([]);
+      console.error('StudyTimeLineChart load error:', error);
+    });
+    return () => { active = false; };
   }, [email, mode, refreshKey, demoRevision]);
 
   const { totalMinutes, averageMinutes, hasData } = useMemo(() => {
@@ -130,25 +142,30 @@ export default function StudyTimeLineChart({
   return (
     <div className="w-full">
       <SectionTitle
+        onDark={dark}
+        className={dark ? 'min-h-touch md:min-h-[3.5rem]' : ''}
         action={
           <div className="flex gap-1.5">
             <Button
               size="sm"
-              variant={mode === 'weekly' ? 'primary' : 'white'}
+              className={dark ? 'min-w-touch min-h-touch px-1 motion-reduce:transition-none motion-reduce:active:scale-100' : ''}
+              variant={mode === 'weekly' ? (dark ? 'accent' : 'primary') : 'white'}
               onClick={() => setMode('weekly')}
             >
               7日
             </Button>
             <Button
               size="sm"
-              variant={mode === 'monthly' ? 'primary' : 'white'}
+              className={dark ? 'min-w-touch min-h-touch px-1 motion-reduce:transition-none motion-reduce:active:scale-100' : ''}
+              variant={mode === 'monthly' ? (dark ? 'accent' : 'primary') : 'white'}
               onClick={() => setMode('monthly')}
             >
               30日
             </Button>
             <Button
               size="sm"
-              variant={mode === 'sixty' ? 'primary' : 'white'}
+              className={dark ? 'min-w-touch min-h-touch px-1 motion-reduce:transition-none motion-reduce:active:scale-100' : ''}
+              variant={mode === 'sixty' ? (dark ? 'accent' : 'primary') : 'white'}
               onClick={() => setMode('sixty')}
             >
               60日
@@ -160,15 +177,15 @@ export default function StudyTimeLineChart({
       </SectionTitle>
 
       <div className="mb-4 grid grid-cols-2 gap-3">
-        <div className="rounded-xl border border-tsure-border bg-white px-3 py-2">
-          <p className="text-xs text-tsure-muted mb-0.5">期間合計</p>
-          <p className="text-base font-bold text-tsure-primary tabular-nums">
+        <div className={dark ? '' : 'rounded-xl border border-tsure-border bg-white px-3 py-2'}>
+          <p className={`text-xs ${muted} mb-0.5`}>期間合計</p>
+          <p className={`text-base font-bold ${ink} tabular-nums`}>
             {formatDuration(totalMinutes)}
           </p>
         </div>
-        <div className="rounded-xl border border-tsure-border bg-white px-3 py-2">
-          <p className="text-xs text-tsure-muted mb-0.5">1日あたり平均</p>
-          <p className="text-base font-bold text-tsure-primary tabular-nums">
+        <div className={dark ? '' : 'rounded-xl border border-tsure-border bg-white px-3 py-2'}>
+          <p className={`text-xs ${muted} mb-0.5`}>1日あたり平均</p>
+          <p className={`text-base font-bold ${ink} tabular-nums`}>
             {formatDuration(averageMinutes)}
           </p>
         </div>
@@ -179,13 +196,17 @@ export default function StudyTimeLineChart({
           type="checkbox"
           checked={includeZeroDaysInAverage}
           onChange={(event) => setIncludeZeroDaysInAverage(event.target.checked)}
-          className="h-4 w-4 shrink-0 rounded border-tsure-border text-tsure-primary accent-tsure-accent focus:ring-2 focus:ring-tsure-accent/50"
+          className={`h-4 w-4 shrink-0 rounded border-tsure-border ${ink} accent-tsure-accent focus:ring-2 focus:ring-tsure-accent/50`}
         />
-        <span className="text-sm text-tsure-primary">平均に学習時間0分の日を含める</span>
+        <span className={`text-sm ${ink}`}>平均に学習時間0分の日を含める</span>
       </label>
 
       {!hasData ? (
-        <EmptyState {...emptyState} action={emptyAction} />
+        <EmptyState
+          {...emptyState}
+          action={emptyAction}
+          className={dark ? '!border-0 !bg-transparent [&_p]:!text-tsure-border [&_p:first-of-type]:!text-tsure-on-primary [&_ol_span]:!text-tsure-on-primary [&_ol_span:first-child]:!bg-white/10 [&_svg]:text-tsure-border' : ''}
+        />
       ) : (
         <>
           <ResponsiveContainer width="100%" height={mode === 'weekly' ? 200 : 220}>
@@ -198,8 +219,10 @@ export default function StudyTimeLineChart({
               />
               <XAxis
                 dataKey="label"
-                tick={{ fill: CHART_TEXT, fontSize: 11 }}
-                interval={xInterval}
+                axisLine={{ stroke: axis }}
+                tickLine={{ stroke: axis }}
+                tick={{ fill: axis, fontSize: 12 }}
+                interval={dark && mode === 'weekly' ? 'preserveStartEnd' : xInterval}
                 tickFormatter={(value) => {
                   const item = chartData.find((d) => d.label === value);
                   if (mode === 'weekly' && item) return `${value}\n${item.weekday}`;
@@ -207,30 +230,32 @@ export default function StudyTimeLineChart({
                 }}
               />
               <YAxis
-                tick={{ fill: CHART_TEXT, fontSize: 11 }}
+                axisLine={{ stroke: axis }}
+                tickLine={{ stroke: axis }}
+                tick={{ fill: axis, fontSize: 12 }}
                 tickFormatter={formatYAxisMinutes}
                 width={40}
                 allowDecimals={false}
               />
-              <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(90, 62, 40, 0.06)' }} />
+              <Tooltip isAnimationActive={false} content={<ChartTooltip />} cursor={{ fill: dark ? 'rgba(237, 227, 210, 0.1)' : 'rgba(90, 62, 40, 0.06)' }} />
               {averageMinutes > 0 && (
                 <ReferenceLine
                   y={averageMinutes}
-                  stroke={CHART_AVG}
+                  stroke={average}
                   strokeDasharray="4 4"
                   label={{
                     value: '平均',
                     position: 'insideTopRight',
-                    fill: CHART_AVG,
-                    fontSize: 11,
+                    fill: average,
+                    fontSize: 12,
                   }}
                 />
               )}
-              <Bar dataKey="minutes" radius={[4, 4, 0, 0]} maxBarSize={maxBarSize}>
+              <Bar dataKey="minutes" radius={[4, 4, 0, 0]} maxBarSize={maxBarSize} isAnimationActive={false}>
                 {chartData.map((entry) => (
                   <Cell
                     key={entry.dateKey}
-                    fill={entry.isToday ? CHART_ACCENT : CHART_BAR}
+                    fill={entry.isToday ? CHART_ACCENT : (dark ? CHART_DARK_BAR : CHART_BAR)}
                     stroke={entry.isToday ? CHART_ACCENT : 'transparent'}
                     strokeWidth={entry.isToday ? 2 : 0}
                   />
@@ -238,7 +263,7 @@ export default function StudyTimeLineChart({
               </Bar>
             </BarChart>
           </ResponsiveContainer>
-          <p className="mt-2 text-center text-xs text-tsure-muted">
+          <p className={`mt-2 text-center text-xs ${muted}`}>
             <span className="inline-block w-2.5 h-2.5 rounded-sm bg-tsure-accent align-middle mr-1" />
             オレンジが今日 · 点線は
             {includeZeroDaysInAverage ? '期間の1日平均' : '学習した日の1日平均'}

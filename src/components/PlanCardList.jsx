@@ -1,6 +1,6 @@
 import EmptyState from './ui/EmptyState';
 import { subjectAccentBgClass } from '../utils/planUtils';
-import StudyEntryCardActions from './StudyEntryCardActions';
+import StudyEntryCardActions, { StudyEntryListRow } from './StudyEntryCardActions';
 import AppIcon from './ui/AppIcon';
 import { CalendarClock } from 'lucide-react';
 
@@ -59,6 +59,8 @@ function PlanCardContent({ entry, showActions }) {
 
 export default function PlanCardList({
   entries = [],
+  variant = 'card',
+  tone = 'surface',
   compact = false,
   readOnly = false,
   onEdit,
@@ -70,7 +72,25 @@ export default function PlanCardList({
     return <EmptyState {...emptyState} action={emptyAction} />;
   }
 
-  const showActions = !readOnly;
+  const showActions = !readOnly && Boolean(onEdit || onDelete);
+
+  if (variant === 'list') {
+    return (
+      <ul className="divide-y divide-tsure-border/50 border-y border-tsure-border/50">
+        {entries.map((entry) => (
+          <StudyEntryListRow
+            key={entry.id}
+            entry={entry}
+            time={entry.start && entry.end ? `${entry.start}–${entry.end}` : entry.start || '—'}
+            duration={formatDuration(planDurationMinutes(entry.start, entry.end))}
+            tone={tone}
+            onEdit={showActions ? onEdit : undefined}
+            onDelete={showActions ? onDelete : undefined}
+          />
+        ))}
+      </ul>
+    );
+  }
 
   return (
     <ul className={compact ? 'space-y-2' : 'space-y-3'}>

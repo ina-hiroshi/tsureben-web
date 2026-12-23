@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { saveWithCatalog } from '../utils/saveWithCatalog';
 import dayjs from 'dayjs';
 import { useAuth } from '../contexts/AuthContext';
@@ -6,12 +6,13 @@ import {
   addEntry,
   updateEntry,
   deleteEntry,
+  restoreEntry,
   updateSubjectCatalog,
 } from '../services/firestore/logService';
 import { getProfile } from '../services/firestore/userService';
 import { useStudentPeriodData } from '../hooks/useStudentPeriodData';
 import PageLayout from '../components/ui/PageLayout';
-import Card from '../components/ui/Card';
+import { recomputeAggregates } from '../utils/dayEntries';
 import Button from '../components/ui/Button';
 import PeriodNav from '../components/ui/PeriodNav';
 import StudyLogCardList from '../components/StudyLogCardList';
@@ -27,8 +28,9 @@ import { STUDY_LOG_EMPTY } from '../content/emptyStatePresets';
 
 export default function StudyRecordPage() {
   const { email } = useAuth();
-  const { confirm, toast } = useUiFeedback();
+  const { toast } = useUiFeedback();
   const [selectedDate, setSelectedDate] = useState(dayjs());
+  const [pendingDeletes, setPendingDeletes] = useState([]);
   const [periodMode, setPeriodMode] = useState('day');
   const [logsRefreshKey, setLogsRefreshKey] = useState(0);
   const [subjectCatalog, setSubjectCatalog] = useState({});
@@ -54,6 +56,11 @@ export default function StudyRecordPage() {
   } = useStudentPeriodData(email, selectedDate, periodMode);
 
   const periodDayCount = dayjs(endDate).diff(dayjs(startDate), 'day') + 1;
+
+  const latestView = useRef({ dateKey, periodMode, reload });
+  useEffect(() => {
+    latestView.current = { dateKey, periodMode, reload };
+  }, [dateKey, periodMode, reload]);
 
   useEffect(() => {
     if (!email) return;
@@ -135,34 +142,56 @@ export default function StudyRecordPage() {
     }
   };
 
+  const visibleEntries = dayLogs.entries.filter((entry) =>
+    !pendingDeletes.some((pending) =>
+      pending.email === email && pending.dateKey === dateKey && pending.id === entry.id
+    )
+  );
+  const visibleTotals = recomputeAggregates(visibleEntries);
+
   const handleDelete = async (entry) => {
-    const ok = await confirm({
-      title: '記録を削除',
-      message: 'この学習記録を削除しますか？',
-      confirmText: '削除',
-      tone: 'danger',
-    });
-    if (!ok) return;
+    const pending = { email, dateKey, id: entry.id };
+    setPendingDeletes((items) => [...items, pending]);
     try {
       await deleteEntry(email, dateKey, entry.id);
+      toast.action('記録を削除しました', {
+        actionLabel: '元に戻す',
+        onAction: async () => {
+          try {
+            await restoreEntry(email, dateKey, entry);
+          } catch {
+            toast.error('元に戻せませんでした。もう一度お試しください。');
+            await latestView.current.reload();
+            return;
+          }
+          const view = latestView.current;
+          if (view.dateKey === dateKey && view.periodMode === 'day') {
+            await view.reload();
+          } else {
+            setPeriodMode('day');
+            setSelectedDate(dayjs(dateKey));
+          }
+        },
+      });
     } catch {
       toast.error('削除に失敗しました。もう一度お試しください。');
-      return;
+    } finally {
+      await latestView.current.reload();
+      setPendingDeletes((items) => items.filter((item) => item !== pending));
     }
-    toast.success('削除しました');
-    reload();
   };
 
   const timerButton = (
-    <Button to="/pomodoro" variant="secondary" size="sm">
+    <Button to="/pomodoro" variant="surface" size="sm">
       学習タイマーを開く
     </Button>
   );
 
   return (
-    <PageLayout title="学習記録">
+    <PageLayout title="学習記録" showTitle={false}>
       <div className="space-y-4 pb-8">
         <PeriodNav
+          title="学習記録"
           date={selectedDate}
           mode={periodMode}
           onModeChange={setPeriodMode}
@@ -173,29 +202,26 @@ export default function StudyRecordPage() {
 
         {!loading && !isPeriodView && (
           <>
-            <div className="space-y-4 shrink-0 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
-              <Card>
-                <DailySubjectPieChart
-                  embedded
-                  totalMinutes={dayLogs.totalMinutes}
-                  bySubject={dayLogs.bySubject}
-                  emptyAction={timerButton}
-                />
-              </Card>
-              <Card>
-                <StudyTimeLineChart
-                  email={email}
-                  refreshKey={logsRefreshKey}
-                  emptyAction={timerButton}
-                />
-              </Card>
+            <div className="grid gap-6 border-t border-tsure-border/50 pt-4 md:grid-cols-2 md:gap-8">
+              <DailySubjectPieChart
+                tone="dark"
+                totalMinutes={visibleTotals.totalMinutes}
+                bySubject={visibleTotals.bySubject}
+                emptyAction={timerButton}
+              />
+              <StudyTimeLineChart
+                tone="dark"
+                email={email}
+                refreshKey={logsRefreshKey}
+                emptyAction={timerButton}
+              />
             </div>
 
             <section>
               <div className="flex justify-end mb-3 shrink-0">
                 <Button
                   variant="surface"
-                  className="inline-flex items-center gap-2"
+                  className="inline-flex items-center gap-2 motion-reduce:transition-none motion-reduce:active:scale-100"
                   onClick={handleAddManual}
                   disabled={isFutureDate}
                 >
@@ -204,13 +230,15 @@ export default function StudyRecordPage() {
                 </Button>
               </div>
               <StudyLogCardList
-                entries={dayLogs.entries}
+                variant="list"
+                tone="dark"
+                entries={visibleEntries}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
                 emptyAction={
                   <Button
                     variant="surface"
-                    className="inline-flex items-center gap-2"
+                    className="inline-flex items-center gap-2 motion-reduce:transition-none motion-reduce:active:scale-100"
                     onClick={handleAddManual}
                     disabled={isFutureDate}
                     size="sm"

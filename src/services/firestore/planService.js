@@ -2,11 +2,15 @@ import {
   doc,
   getDoc,
   setDoc,
+  runTransaction,
   getDocs,
   collection,
 } from 'firebase/firestore';
+import { insertEntry } from '../../utils/dayEntries';
 import { db } from '../../firebase';
 import { createId } from '../../utils/planUtils';
+
+let notificationQueue = Promise.resolve();
 
 async function refreshPlanNotifications(email) {
   try {
@@ -27,30 +31,44 @@ export async function saveDayPlans(email, dateKey, entries) {
   await setDoc(doc(db, 'plans', email, 'days', dateKey), { entries }, { merge: true });
 }
 
-export async function saveEntry(email, dateKey, entry, entryId = null) {
+async function changeEntries(email, dateKey, change) {
   const ref = doc(db, 'plans', email, 'days', dateKey);
-  const snap = await getDoc(ref);
-  const entries = snap.exists() ? [...(snap.data().entries || [])] : [];
+  const changed = await runTransaction(db, async (transaction) => {
+    const entries = (await transaction.get(ref)).data()?.entries || [];
+    const nextEntries = change(entries);
+    if (nextEntries === entries) return false;
+    transaction.set(ref, { entries: nextEntries }, { merge: true });
+    return true;
+  });
+  if (changed) {
+    notificationQueue = notificationQueue.then(() => refreshPlanNotifications(email));
+    await notificationQueue;
+  }
+}
+
+export async function saveEntry(email, dateKey, entry, entryId = null) {
   const id = entryId || entry.id || createId();
-  const newEntry = { ...entry, id };
-
-  const idx = entries.findIndex((e) => e.id === id);
-  if (idx >= 0) entries[idx] = newEntry;
-  else entries.push(newEntry);
-
-  entries.sort((a, b) => (a.start || '').localeCompare(b.start || ''));
-  await setDoc(ref, { entries }, { merge: true });
-  await refreshPlanNotifications(email);
+  await changeEntries(email, dateKey, (entries) => {
+    const nextEntries = [...entries];
+    const index = nextEntries.findIndex((existing) => existing.id === id);
+    const savedEntry = { ...entry, id };
+    if (index >= 0) nextEntries[index] = savedEntry;
+    else nextEntries.push(savedEntry);
+    return nextEntries.sort((a, b) => (a.start || '').localeCompare(b.start || ''));
+  });
   return id;
 }
 
 export async function deleteEntry(email, dateKey, entryId) {
-  const ref = doc(db, 'plans', email, 'days', dateKey);
-  const snap = await getDoc(ref);
-  if (!snap.exists()) return;
-  const entries = (snap.data().entries || []).filter((e) => e.id !== entryId);
-  await setDoc(ref, { entries }, { merge: true });
-  await refreshPlanNotifications(email);
+  await changeEntries(email, dateKey, (entries) =>
+    entries.some(({ id }) => id === entryId)
+      ? entries.filter((entry) => entry.id !== entryId)
+      : entries
+  );
+}
+
+export async function restoreEntry(email, dateKey, entry) {
+  await changeEntries(email, dateKey, (entries) => insertEntry(entries, entry, 'start'));
 }
 
 export async function getDayPlansRange(email, startDate, endDate) {

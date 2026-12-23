@@ -114,7 +114,10 @@ export default function TimeInputDialog({
           {saving ? '保存中…' : '保存'}
         </Button>
         {onDelete && (
-          <Button type="button" variant="danger" className="w-full" onClick={onDelete}>
+          <Button type="button" variant="danger" className="w-full" disabled={saving} onClick={() => {
+            onClose();
+            onDelete();
+          }}>
             削除
           </Button>
         )}

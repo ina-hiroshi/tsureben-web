@@ -1,7 +1,7 @@
 import Card from './ui/Card';
 import EmptyState from './ui/EmptyState';
 import { subjectAccentBgClass } from '../utils/planUtils';
-import StudyEntryCardActions from './StudyEntryCardActions';
+import StudyEntryCardActions, { StudyEntryListRow } from './StudyEntryCardActions';
 import AppIcon from './ui/AppIcon';
 import { CircleCheck } from 'lucide-react';
 import { STUDY_LOG_EMPTY } from '../content/emptyStatePresets';
@@ -50,6 +50,8 @@ function LogCardContent({ entry, showActions }) {
 
 export default function StudyLogCardList({
   entries = [],
+  variant = 'card',
+  tone = 'surface',
   readOnly = false,
   onEdit,
   onDelete,
@@ -60,7 +62,25 @@ export default function StudyLogCardList({
     return <EmptyState {...emptyState} action={emptyAction} />;
   }
 
-  const showActions = !readOnly;
+  const showActions = !readOnly && Boolean(onEdit || onDelete);
+
+  if (variant === 'list') {
+    return (
+      <ul className="divide-y divide-tsure-border/50 border-y border-tsure-border/50">
+        {entries.map((entry) => (
+          <StudyEntryListRow
+            key={entry.id}
+            entry={entry}
+            time={entry.startTime ? `${entry.startTime}開始` : '時刻未入力'}
+            duration={formatDuration(entry.duration || 0)}
+            tone={tone}
+            onEdit={showActions ? onEdit : undefined}
+            onDelete={showActions ? onDelete : undefined}
+          />
+        ))}
+      </ul>
+    );
+  }
 
   return (
     <ul className="space-y-3">

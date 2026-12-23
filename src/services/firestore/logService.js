@@ -1,4 +1,5 @@
-import { doc, getDoc, setDoc, getDocs, collection, query, where, documentId } from 'firebase/firestore';
+import { doc, getDoc, setDoc, runTransaction, getDocs, collection, query, where, documentId } from 'firebase/firestore';
+import { insertEntry, recomputeAggregates } from '../../utils/dayEntries';
 import { db } from '../../firebase';
 import { createId } from '../../utils/planUtils';
 
@@ -110,18 +111,6 @@ export async function getRecentStudySummaries(emails, days = 7, concurrency = 20
   return summaries;
 }
 
-function recomputeAggregates(entries) {
-  let totalMinutes = 0;
-  const bySubject = {};
-  for (const e of entries) {
-    const mins = Number(e.duration) || 0;
-    totalMinutes += mins;
-    const sub = e.subject || 'その他';
-    bySubject[sub] = (bySubject[sub] || 0) + mins;
-  }
-  return { totalMinutes, bySubject };
-}
-
 export async function getDayLogs(email, dateKey) {
   const snap = await getDoc(doc(db, 'logs', email, 'days', dateKey));
   if (!snap.exists()) return { entries: [], totalMinutes: 0, bySubject: {} };
@@ -143,37 +132,45 @@ export async function getDayRange(email, startDate, endDate) {
   return result;
 }
 
-export async function addEntry(email, dateKey, entry) {
+async function changeEntries(email, dateKey, change) {
   const ref = doc(db, 'logs', email, 'days', dateKey);
-  const snap = await getDoc(ref);
-  const entries = snap.exists() ? [...(snap.data().entries || [])] : [];
+  await runTransaction(db, async (transaction) => {
+    const entries = (await transaction.get(ref)).data()?.entries || [];
+    const nextEntries = change(entries);
+    if (nextEntries === entries) return;
+    transaction.set(ref, {
+      entries: nextEntries,
+      ...recomputeAggregates(nextEntries),
+    }, { mergeFields: ['entries', 'totalMinutes', 'bySubject'] });
+  });
+}
+
+export async function addEntry(email, dateKey, entry) {
   const id = entry.id || createId();
-  const newEntry = { ...entry, id };
-  entries.push(newEntry);
-  entries.sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
-  const { totalMinutes, bySubject } = recomputeAggregates(entries);
-  await setDoc(ref, { entries, totalMinutes, bySubject }, { merge: true });
+  await changeEntries(email, dateKey, (entries) =>
+    [...entries, { ...entry, id }].sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''))
+  );
   return id;
 }
 
 export async function updateEntry(email, dateKey, entryId, patch) {
-  const ref = doc(db, 'logs', email, 'days', dateKey);
-  const snap = await getDoc(ref);
-  if (!snap.exists()) return;
-  const entries = (snap.data().entries || []).map((e) =>
-    e.id === entryId ? { ...e, ...patch } : e
+  await changeEntries(email, dateKey, (entries) =>
+    entries.some(({ id }) => id === entryId)
+      ? entries.map((entry) => entry.id === entryId ? { ...entry, ...patch } : entry)
+      : entries
   );
-  const { totalMinutes, bySubject } = recomputeAggregates(entries);
-  await setDoc(ref, { entries, totalMinutes, bySubject }, { merge: true });
 }
 
 export async function deleteEntry(email, dateKey, entryId) {
-  const ref = doc(db, 'logs', email, 'days', dateKey);
-  const snap = await getDoc(ref);
-  if (!snap.exists()) return;
-  const entries = (snap.data().entries || []).filter((e) => e.id !== entryId);
-  const { totalMinutes, bySubject } = recomputeAggregates(entries);
-  await setDoc(ref, { entries, totalMinutes, bySubject }, { merge: true });
+  await changeEntries(email, dateKey, (entries) =>
+    entries.some(({ id }) => id === entryId)
+      ? entries.filter((entry) => entry.id !== entryId)
+      : entries
+  );
+}
+
+export async function restoreEntry(email, dateKey, entry) {
+  await changeEntries(email, dateKey, (entries) => insertEntry(entries, entry, 'startTime'));
 }
 
 export async function updateSubjectCatalog(email, entry) {
