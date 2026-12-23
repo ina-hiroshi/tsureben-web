@@ -42,7 +42,7 @@ function NavLinkItem({ item, isActive, onNavigate, compact = false }) {
         to={item.to}
         aria-current={isActive ? 'page' : undefined}
         onClick={onNavigate}
-        className={`${linkClass} ${isActive ? 'bg-white/10 font-bold' : 'hover:bg-white/10'}`}
+        className={`${linkClass} ${isActive ? 'bg-white/[.16] font-bold' : 'hover:bg-white/10'}`}
       >
         <AppIcon icon={item.icon} size={compact ? 'md' : 'lg'} />
         <span className={compact ? 'text-sm' : 'text-base'}>{item.label}</span>

@@ -19,7 +19,7 @@ export default function StudyTimerMiniBar() {
   return (
     <Link
       to="/pomodoro"
-      className="flex h-touch min-h-touch w-full items-center justify-center gap-3 px-4 py-0 bg-tsure-accent/90 text-tsure-on-primary no-underline border-b border-tsure-accent hover:bg-tsure-accent transition md:mx-4 md:mt-2 md:mb-2 md:rounded-xl md:border md:shadow-tsure-chip"
+      className="flex h-touch min-h-touch w-full items-center justify-center gap-3 px-4 py-0 bg-tsure-accent text-tsure-primary no-underline border-b border-tsure-accent hover:bg-tsure-accent transition md:mx-4 md:w-[calc(100%-2rem)] md:mt-2 md:mb-2 md:rounded-xl md:border md:shadow-tsure-chip"
       aria-label={isPaused ? `学習タイマー ${timeLabel} 休憩中。タップでタイマーページへ` : `学習タイマー ${timeLabel} 計測中。タップでタイマーページへ`}
     >
       <AppIcon icon={Timer} size="2xl" className="shrink-0" />

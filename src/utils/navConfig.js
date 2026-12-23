@@ -10,6 +10,11 @@ export const NAV_ITEMS = [
   { to: '/settings', label: '設定', icon: NAV_CARD_ICONS.settings },
 ];
 
+export const BOTTOM_TAB_ITEMS = NAV_ITEMS.slice(0, 5).map((item, index) => ({
+  ...item,
+  label: ['ホーム', 'タイマー', '計画', '記録', '連れ勉'][index],
+}));
+
 export const TEACHER_NAV_ITEMS = [
   { to: '/teacher/live', label: '現在学習中', icon: Radio },
   { to: '/teacher/status', label: '生徒の状況', icon: ClipboardList },

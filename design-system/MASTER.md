@@ -12,7 +12,8 @@ Warm cafe study room. Mobile-first, iOS Capacitor target.
 | `tsure-primary` | #5a3e28 | Primary text, headers |
 | `tsure-accent` | #ffa726 | CTA, live indicators |
 | `tsure-on-primary` | #ede3d2 | Text on dark/bg |
-| `tsure-border` | #c4b5a0 | Borders |
+| `tsure-border` | #c4b5a0 | Borders, secondary text on dark backgrounds |
+| `tsure-muted` | #6f5641 | Secondary text on light surfaces |
 | `tsure-live` | #ff7043 | Active study pulse |
 
 ## Typography
@@ -35,28 +36,32 @@ Warm cafe study room. Mobile-first, iOS Capacitor target.
 ## Touch targets
 Minimum 44×44px for all interactive elements.
 
+- `Button`: `touch-action: manipulation`, visible keyboard focus outline, and a 100ms press transition to scale(.97) (scale(.99) for `lg`). Skip the transform with `prefers-reduced-motion`.
+
 ## Anti-patterns
 - No `#xxxxxx` inline colors — use tokens only
 - No `.btn` legacy class
-- No marquee animations — **exception**: `StudyPresenceGrid` slow horizontal scroll (24px/s, `prefers-reduced-motion` fallback only)
+- 自動で流れる表示は「一緒に勉強中」だけ。Respect `prefers-reduced-motion`.
 - No direct Firestore calls from pages — use `src/services/firestore/`
 
 ## Presence strip (一緒に勉強中)
 - Subtle chips matching Card tokens: `bg-tsure-surface`, `border-tsure-border`, `text-tsure-primary` / `text-tsure-muted`, no subject colors, no live Badge
-- Auto-scroll via `.animate-presence-scroll` when **3+ users**; duration computed from track width at **24px/s** so speed stays constant regardless of count
 - Screen reader: `sr-only` count text inside component
 
 ## Responsive layout
 
 | Breakpoint | Shell | Main content width |
 |------------|-------|-------------------|
-| &lt; `md` (768px) | `AppHeader` + hamburger dropdown | `max-w-2xl` centered |
-| ≥ `md` | `AppSidebar` (240px, fixed) + no header | `main` は残り幅いっぱい（`md:max-w-none`）。設定のみ `md:max-w-xl` 中央 |
+| &lt; `md` (768px) | `AppHeader` + hamburger dropdown + student `BottomTabBar` | `max-w-2xl` centered |
+| ≥ `md` | `AppSidebar` (240px, fixed) + no header | Default: 1040px max, centered. `wide`, `settings`, and `narrow` keep their own widths. |
 
 Shell height on desktop: `md:min-h-dvh` on `PageLayout` (content may extend; page scrolls). Do not force `h-dvh` + inner flex splits that compress sections when height is insufficient.
 
-- Nav config: `src/utils/navConfig.js` (shared by `AppHeader` and `AppSidebar`)
-- `PageLayout` `contentWidth`: `default` | `wide` (admin) | `narrow` (settings forms)
+- Nav config: `src/utils/navConfig.js` (shared by `AppHeader`, `AppSidebar`, and `BottomTabBar`)
+- `PageLayout` `contentWidth`: `default` | `wide` (admin) | `settings` | `narrow` (forms)
+- Desktop content starts with 32px top padding. Teacher and admin layouts keep their existing top spacing.
+- `PageLayout` renders a bold 20px heading with `title`. `showTitle` defaults to false for `wide`.
+- Mobile header and tabs use translucent `tsure-bg` with 20px backdrop blur. Use opaque `tsure-bg` for reduced transparency or increased contrast.
 - Mobile-only shortcuts: Home `NavCard` grid (`md:hidden`)
 - Page-level grids: Home 2-col (`md:`), StudyRecord charts (`lg:`), StudyTimer (`md:`), Mate invite (`lg:`)
 

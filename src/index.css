@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 :root {
+  --bottom-chrome: var(--app-mobile-chrome, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
@@ -122,21 +123,21 @@ input[type='number'] {
   animation: pulseLive 2s ease-in-out infinite;
 }
 
-@keyframes presenceScroll {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
+@media (min-width: 768px) {
+  :root {
+    --bottom-chrome: 0px;
   }
 }
 
-.animate-presence-scroll {
-  animation: presenceScroll linear infinite;
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .app-chrome-layer {
+    @apply bg-tsure-bg backdrop-filter-none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-presence-scroll {
+  .animate-pulse-live {
     animation: none;
   }
 }

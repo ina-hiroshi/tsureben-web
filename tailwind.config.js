@@ -13,7 +13,7 @@ export default {
           'on-primary': '#ede3d2',
           border: '#c4b5a0',
           live: '#ff7043',
-          muted: '#8f735a',
+          muted: '#6f5641',
           overlay: 'rgba(42, 33, 28, 0.6)',
         },
       },

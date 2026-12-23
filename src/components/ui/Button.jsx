@@ -28,7 +28,8 @@ export default function Button({
   type = 'button',
   ...props
 }) {
-  const classes = `inline-flex items-center justify-center rounded-xl font-semibold transition active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none ${VARIANTS[variant]} ${SIZES[size]} ${className}`;
+  const pressScale = size === 'lg' ? 'motion-safe:active:scale-[.99]' : 'motion-safe:active:scale-[.97]';
+  const classes = `inline-flex items-center justify-center rounded-xl font-semibold min-w-touch cursor-pointer touch-manipulation motion-safe:transition-transform duration-100 ease-out ${pressScale} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] disabled:opacity-50 disabled:pointer-events-none ${VARIANTS[variant]} ${SIZES[size]} ${className}`;
 
   if (to) {
     return (
