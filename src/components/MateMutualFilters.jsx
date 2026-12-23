@@ -50,7 +50,8 @@ export default function MateMutualFilters({
       <div className="space-y-3">
         <Input
           label="検索"
-          type="search"
+          type="text"
+          inputMode="search"
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
           placeholder="名前・学校・学年など"

@@ -1,4 +1,5 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { FIELD_CONTROL, FIELD_CONTROL_COMPACT } from './fieldStyles';
 
 export default function SuggestInput({
@@ -14,8 +15,11 @@ export default function SuggestInput({
 }) {
   const listId = useId();
   const wrapperRef = useRef(null);
+  const inputRef = useRef(null);
+  const dropdownRef = useRef(null);
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [dropdownStyle, setDropdownStyle] = useState(null);
 
   const query = value.trim().toLowerCase();
   const filtered = useMemo(() => {
@@ -25,9 +29,36 @@ export default function SuggestInput({
       .slice(0, maxSuggestions);
   }, [suggestions, query, maxSuggestions]);
 
+  const updateDropdownPosition = useCallback(() => {
+    const input = inputRef.current;
+    if (!input) return;
+    const rect = input.getBoundingClientRect();
+    setDropdownStyle({
+      top: rect.bottom + 4,
+      left: rect.left,
+      width: rect.width,
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!open || filtered.length === 0) {
+      setDropdownStyle(null);
+      return undefined;
+    }
+    updateDropdownPosition();
+    window.addEventListener('scroll', updateDropdownPosition, true);
+    window.addEventListener('resize', updateDropdownPosition);
+    return () => {
+      window.removeEventListener('scroll', updateDropdownPosition, true);
+      window.removeEventListener('resize', updateDropdownPosition);
+    };
+  }, [open, filtered.length, updateDropdownPosition]);
+
   useEffect(() => {
     const handleClickOutside = (e) => {
-      if (wrapperRef.current && !wrapperRef.current.contains(e.target)) {
+      const inWrapper = wrapperRef.current?.contains(e.target);
+      const inDropdown = dropdownRef.current?.contains(e.target);
+      if (!inWrapper && !inDropdown) {
         setOpen(false);
         setActiveIndex(-1);
       }
@@ -64,16 +95,54 @@ export default function SuggestInput({
     }
   };
 
+  const dropdown =
+    open && filtered.length > 0 && dropdownStyle
+      ? createPortal(
+          <ul
+            ref={dropdownRef}
+            id={listId}
+            role="listbox"
+            style={{
+              position: 'fixed',
+              top: dropdownStyle.top,
+              left: dropdownStyle.left,
+              width: dropdownStyle.width,
+              zIndex: 120,
+            }}
+            className="max-h-48 overflow-auto bg-white border border-tsure-border rounded-xl shadow-lg py-1"
+          >
+            {filtered.map((item, index) => (
+              <li key={item} role="option" aria-selected={index === activeIndex}>
+                <button
+                  type="button"
+                  className={`w-full text-left px-3 py-2 text-sm ${
+                    index === activeIndex
+                      ? 'bg-tsure-surface-hover text-tsure-primary'
+                      : 'text-tsure-primary hover:bg-tsure-surface-hover'
+                  }`}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => pick(item)}
+                >
+                  {item}
+                </button>
+              </li>
+            ))}
+          </ul>,
+          document.body
+        )
+      : null;
+
   return (
-    <div ref={wrapperRef} className="relative min-w-0">
+    <div ref={wrapperRef} className={`min-w-0 ${compact ? 'space-y-0.5' : 'space-y-1'}`}>
       {label && (
         <label
-          className={`block font-medium text-tsure-primary ${compact ? 'text-xs mb-0.5' : 'text-sm mb-1'} ${labelClassName}`}
+          className={`block font-medium text-tsure-primary ${compact ? 'text-xs' : 'text-sm'} ${labelClassName}`}
         >
           {label}
         </label>
       )}
       <input
+        ref={inputRef}
         type="text"
         value={value}
         onChange={(e) => {
@@ -92,30 +161,7 @@ export default function SuggestInput({
         className={`${compact ? FIELD_CONTROL_COMPACT : FIELD_CONTROL} disabled:opacity-50`}
         autoComplete="off"
       />
-      {open && filtered.length > 0 && (
-        <ul
-          id={listId}
-          role="listbox"
-          className="absolute z-20 mt-1 w-full max-h-48 overflow-auto bg-white border border-tsure-border rounded-xl shadow-lg py-1"
-        >
-          {filtered.map((item, index) => (
-            <li key={item} role="option" aria-selected={index === activeIndex}>
-              <button
-                type="button"
-                className={`w-full text-left px-3 py-2 text-sm ${
-                  index === activeIndex
-                    ? 'bg-tsure-surface-hover text-tsure-primary'
-                    : 'text-tsure-primary hover:bg-tsure-surface-hover'
-                }`}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => pick(item)}
-              >
-                {item}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      {dropdown}
     </div>
   );
 }

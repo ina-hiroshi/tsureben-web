@@ -447,6 +447,19 @@ export default function SettingsPage() {
           </div>
         )}
 
+        {isTeacher && isLegacyFreeSchool && (
+          <div className="rounded-xl border border-tsure-primary/30 bg-[#f5ebe0] px-4 py-3 text-sm text-tsure-primary mb-4">
+            <p className="font-semibold mb-1">無償プランでご利用いただいています</p>
+            <p className="leading-relaxed">
+              日頃より連れ勉をご利用いただきありがとうございます。有償プランでは卒業時のアカウント引き継ぎ機能などがご利用いただけるほか、いただいた費用は今後の開発・サポート継続に活用させていただきます。切り替えをご検討いただける場合は
+              <Link to="/pricing" className="underline font-medium ml-1">
+                プランのご案内
+              </Link>
+              をご覧ください。
+            </p>
+          </div>
+        )}
+
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-6">
           <div className="contents lg:flex lg:flex-col lg:gap-4 lg:w-[min(100%,360px)] lg:shrink-0">
             <Card className="order-1 lg:order-none">

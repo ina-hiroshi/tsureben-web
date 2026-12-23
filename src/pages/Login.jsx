@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import PasswordInput from '../components/ui/PasswordInput';
+import { FIELD_CONTROL } from '../components/ui/fieldStyles';
 import AppLogo from '../components/ui/AppLogo';
 import FullScreenLoader from '../components/ui/FullScreenLoader';
 import { Capacitor } from '@capacitor/core';
@@ -447,7 +448,7 @@ export default function Login() {
                   required
                   value={studentEmail}
                   onChange={(e) => setStudentEmail(e.target.value)}
-                  className="w-full border rounded px-3 py-2"
+                  className={FIELD_CONTROL}
                   autoComplete="email"
                 />
               </div>
@@ -553,7 +554,7 @@ export default function Login() {
                 required
                 value={verificationCode}
                 onChange={(e) => setVerificationCode(e.target.value)}
-                className="w-full border rounded px-3 py-2 text-center tracking-widest"
+                className={`${FIELD_CONTROL} text-center tracking-widest`}
                 placeholder="000000"
               />
               {isResetMode && (

@@ -26,6 +26,62 @@
   }
 }
 
+/* iOS WKWebView の type=time は値が上寄せになりやすい。
+   外枠は h-touch、内側は 100% 高さ + flex 中央寄せ（44px ハードコードは使わない）。 */
+.field-time-input {
+  -webkit-appearance: none;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  line-height: normal;
+}
+
+.field-time-input::-webkit-date-and-time-value {
+  text-align: left;
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  line-height: normal;
+  display: flex;
+  align-items: center;
+}
+
+.field-time-input::-webkit-datetime-edit {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  line-height: normal;
+}
+
+.field-time-input::-webkit-datetime-edit-fields-wrapper {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0;
+}
+
+.field-time-input::-webkit-calendar-picker-indicator {
+  margin: 0;
+  opacity: 0.55;
+  align-self: center;
+}
+
+/* number 入力のスピンボタンを非表示（iOS / WebKit） */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
 /* ネイティブアプリ(iOS/Android)ではスクロールバーを非表示にする。
    iOS のネイティブ UI ではスクロールバーは操作中のみ自動表示されるため、
    WKWebView の常時表示スクロールバーを隠してネイティブ体験に合わせる。 */

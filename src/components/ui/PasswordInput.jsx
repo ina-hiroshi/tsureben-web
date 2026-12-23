@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import AppIcon from './AppIcon';
+import { FIELD_CONTROL } from './fieldStyles';
 
 export default function PasswordInput({ className = '', ...props }) {
   const [visible, setVisible] = useState(false);
@@ -9,7 +10,7 @@ export default function PasswordInput({ className = '', ...props }) {
     <div className="relative">
       <input
         type={visible ? 'text' : 'password'}
-        className={`w-full border rounded px-3 py-2 pr-10 ${className}`}
+        className={`${FIELD_CONTROL} pr-10 ${className}`.trim()}
         {...props}
       />
       <button

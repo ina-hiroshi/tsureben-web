@@ -43,7 +43,7 @@ export default function FeedbackComposer({
         placeholder={placeholder}
         rows={3}
         disabled={disabled || submitting}
-        className="w-full rounded-xl border border-tsure-border bg-white px-3 py-2 text-base sm:text-sm text-tsure-primary placeholder:text-tsure-muted resize-y min-h-[4.5rem] disabled:opacity-50"
+        className="w-full rounded-xl border border-tsure-border bg-white px-3 py-2 text-base sm:text-sm text-tsure-primary placeholder:text-tsure-muted resize-y min-h-[4.5rem] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-tsure-accent/50"
       />
       <div className="flex justify-end">
         <Button
