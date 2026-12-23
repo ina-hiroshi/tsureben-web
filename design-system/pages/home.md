@@ -1,17 +1,10 @@
-# Home
+# ホーム
 
-## Mobile (&lt; md)
-1. AppHeader
-2. StudyPresenceGrid（一緒に勉強中）
-3. CTA: 学習を始める → /pomodoro
-4. TodayStudySummary
-5. NavCard 5-column grid
-6. PlanCardList（今日の計画）
+1. 一緒に勉強中（StudyPresenceGrid）
+2. 学習を始める（学習タイマーへ）
+3. 連れ勉の申請（申請があるとき）。件数と「確認する」を1行に置く。Modal は1人1行で、名前・所属と「承認」を表示する。承認中はその行のボタンを無効にし、残り0件で閉じる。
+4. 先生からのコメント（生徒に未読があるとき）。件数と確認リンクを1行に置く。
+5. 本日の学習時間（TodayStudySummary）。暗い背景に合計と内訳を直接表示する。
+6. 今日の計画（PlanCardList の `variant="list"`、`tone="dark"`）。「計画を見る」で学習計画へ移動する。
 
-## Desktop (≥ md)
-1. StudyPresenceGrid（全幅・最上部）
-2. CTA: 学習を始める（大きめ・全幅）
-3. 連れ勉の申請（あれば・全幅 Card）
-4. TodayStudySummary → 今日の計画（縦並び `space-y-4`）
-
-連れ勉の申請のみ `MateList layout="grid"`（md: 申請者3列・学校名等表示）
+md 未満では縦に並べる。md 以上では本日の学習時間と今日の計画を等幅の2列に並べ、見出しの高さをそろえる。下部タブは PageLayout が表示する。

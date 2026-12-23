@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Modal from './ui/Modal';
 import Input from './ui/Input';
 import Button from './ui/Button';
@@ -20,6 +20,11 @@ export default function StudyContentModal({
   const [duration, setDuration] = useState('');
   const [startTime, setStartTime] = useState('');
   const [saving, setSaving] = useState(false);
+  const submitting = useRef(false);
+
+  const handleClose = () => {
+    if (!submitting.current) onClose();
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -33,9 +38,10 @@ export default function StudyContentModal({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!subject.trim() || !topic.trim()) return;
+    if (submitting.current || !subject.trim() || !topic.trim()) return;
     if (mode === 'manual' && (!duration || Number(duration) < 1)) return;
     if (mode === 'edit' && (!duration || Number(duration) < 1)) return;
+    submitting.current = true;
     setSaving(true);
     try {
       const saved = await onSave({
@@ -48,6 +54,7 @@ export default function StudyContentModal({
       });
       if (saved !== false) onClose();
     } finally {
+      submitting.current = false;
       setSaving(false);
     }
   };
@@ -62,7 +69,8 @@ export default function StudyContentModal({
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      onClose={handleClose}
+      showHeaderClose={!saving}
       title={title}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -116,7 +124,7 @@ export default function StudyContentModal({
           <Button type="submit" variant="primary" size="lg" disabled={saving} className="w-full">
             {saving ? '保存中…' : '保存'}
           </Button>
-          <Button type="button" variant="secondary" className="w-full" onClick={onClose}>
+          <Button type="button" variant="secondary" className="w-full" onClick={handleClose} disabled={saving}>
             キャンセル
           </Button>
         </div>

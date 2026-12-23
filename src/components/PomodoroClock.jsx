@@ -29,7 +29,7 @@ export default function PomodoroClock({ elapsedMinutes = 0, large = false }) {
   const secs = Math.floor((elapsedMinutes % 1) * 60);
 
   const boxClass = large
-    ? 'relative mx-auto aspect-square shrink-0 w-[min(90vw,320px)] md:w-[min(100%,480px)] md:max-w-[480px]'
+    ? 'relative mx-auto aspect-square shrink-0 w-[min(90vw,320px)] md:w-[min(100%,360px)] max-md:[@media(max-height:700px)]:-my-5'
     : 'relative mx-auto aspect-square shrink-0 w-[min(90vw,320px)] max-w-[320px]';
 
   const textClass = large
@@ -39,7 +39,7 @@ export default function PomodoroClock({ elapsedMinutes = 0, large = false }) {
   return (
     <div className={boxClass}>
       <p
-        className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 font-bold z-10 text-tsure-surface tabular-nums ${textClass}`}
+        className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 font-bold tracking-[-0.02em] z-10 text-tsure-surface tabular-nums ${textClass}`}
       >
         {String(mins).padStart(2, '0')}:{String(secs).padStart(2, '0')}
       </p>

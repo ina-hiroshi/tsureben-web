@@ -46,14 +46,18 @@ export default function StudyTimerPage() {
   }, [profile, isTeacher, teacherSchoolId, demoRevision]);
 
   return (
-    <PageLayout title="学習タイマー">
-      <div className="flex flex-col gap-4 pb-8 md:pb-8">
+    <PageLayout
+      title="学習タイマー"
+      className="max-md:[@media(max-height:700px)]:[&_header]:mb-0"
+    >
+      <div className="flex flex-col gap-2 pb-2 max-md:[@media(max-height:700px)]:gap-1 md:gap-4 md:pb-8">
         <section className="shrink-0">
           <SectionTitle
             onDark
+            className="max-md:[@media(max-height:700px)]:mb-1"
             action={
               visibleUsers.length > 0 ? (
-                <span className="text-sm text-tsure-on-primary/60 tabular-nums">
+                <span className="text-sm text-tsure-border tabular-nums">
                   {visibleUsers.length}人
                 </span>
               ) : null
@@ -61,18 +65,28 @@ export default function StudyTimerPage() {
           >
             一緒に勉強中
           </SectionTitle>
-          <StudyPresenceGrid
-            users={visibleUsers}
-            emptyState={PRESENCE_TIMER_EMPTY}
-            emptyAction={
-              <Button to="/turebenmate" variant="white" size="sm">
+          {visibleUsers.length === 0 && (
+            <div className="hidden items-center justify-between gap-2 text-sm max-md:[@media(max-height:700px)]:flex">
+              <span className="text-tsure-border">{PRESENCE_TIMER_EMPTY.title}</span>
+              <Button to="/turebenmate" variant="white" size="sm" className="shrink-0">
                 連れ勉仲間を招待
               </Button>
-            }
-          />
+            </div>
+          )}
+          <div className={visibleUsers.length === 0 ? 'max-md:[@media(max-height:700px)]:hidden' : 'overflow-x-auto'}>
+            <StudyPresenceGrid
+              users={visibleUsers}
+              emptyState={{ ...PRESENCE_TIMER_EMPTY, compact: true }}
+              emptyAction={
+                <Button to="/turebenmate" variant="white" size="sm">
+                  連れ勉仲間を招待
+                </Button>
+              }
+            />
+          </div>
         </section>
 
-        <section className="flex flex-col items-center gap-4 py-2 md:py-6">
+        <section className="flex flex-col items-center gap-2 max-md:[@media(max-height:700px)]:gap-1 md:gap-4 md:py-3">
           <StudyTimer large />
           <Button
             type="button"
@@ -95,6 +109,8 @@ export default function StudyTimerPage() {
       >
         <PlanCardList
           entries={plans}
+          variant="list"
+          tone="surface"
           compact
           emptyState={HOME_PLAN_EMPTY}
           emptyAction={

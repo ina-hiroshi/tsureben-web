@@ -1,7 +1,4 @@
-import Card from './ui/Card';
-import EmptyState from './ui/EmptyState';
-import { Clock } from 'lucide-react';
-import AppIcon from './ui/AppIcon';
+import SectionTitle from './ui/SectionTitle';
 import { TODAY_SUMMARY_EMPTY } from '../content/emptyStatePresets';
 
 const SUBJECT_COLORS = {
@@ -49,33 +46,29 @@ export default function TodayStudySummary({
   const hasTime = totalMinutes > 0;
 
   return (
-    <Card className="overflow-hidden !p-0">
-      <div className="px-4 pt-4 pb-3">
-        <div className="flex items-center gap-2 text-tsure-primary mb-3">
-          <AppIcon icon={Clock} size="md" />
-          <span className="text-base font-bold">本日の学習時間</span>
-        </div>
-
-        <div className="flex items-end justify-center gap-1 tabular-nums text-tsure-primary">
+    <section>
+      <SectionTitle onDark className="min-h-touch">本日の学習時間</SectionTitle>
+      <div className="pb-3">
+        <div className="flex items-end justify-center gap-1 tabular-nums text-tsure-on-primary">
           {hours > 0 && (
             <>
-              <span className="text-5xl font-bold leading-none">{hours}</span>
-              <span className="text-base font-medium text-tsure-muted pb-1.5">時間</span>
+              <span className="text-5xl font-bold leading-none tracking-[-0.02em]">{hours}</span>
+              <span className="text-base font-medium text-tsure-border pb-1.5">時間</span>
             </>
           )}
-          <span className="text-5xl font-bold leading-none">{hours > 0 ? mins : totalMinutes}</span>
-          <span className="text-base font-medium text-tsure-muted pb-1.5">分</span>
+          <span className="text-5xl font-bold leading-none tracking-[-0.02em]">{hours > 0 ? mins : totalMinutes}</span>
+          <span className="text-base font-medium text-tsure-border pb-1.5">分</span>
         </div>
       </div>
 
-      <div className="px-4 pb-4 pt-3">
+      <div className="pb-4 pt-3">
         {hasTime && topics.length > 0 ? (
           <>
             <div className="flex h-2.5 rounded-full overflow-hidden bg-tsure-surface-hover">
               {topics.map(({ topic, minutes, subject }) => (
                 <div
                   key={topic}
-                  className={`${barColor(subject)} transition-all`}
+                  className={`${barColor(subject)}`}
                   style={{ width: `${(minutes / totalMinutes) * 100}%` }}
                   title={`${topic} ${minutes}分`}
                 />
@@ -85,10 +78,10 @@ export default function TodayStudySummary({
               {topics.map(({ topic, minutes, subject }) => (
                 <li key={topic} className="flex items-center gap-2 min-w-0">
                   <span className={`w-2 h-2 rounded-full shrink-0 ${barColor(subject)}`} />
-                  <span className="text-sm text-tsure-primary truncate" title={topic}>
+                  <span className="text-sm text-tsure-on-primary truncate" title={topic}>
                     {topic}
                   </span>
-                  <span className="text-xs text-tsure-muted tabular-nums ml-auto shrink-0">
+                  <span className="text-xs text-tsure-border tabular-nums ml-auto shrink-0">
                     {minutes}分
                   </span>
                 </li>
@@ -96,9 +89,18 @@ export default function TodayStudySummary({
             </ul>
           </>
         ) : (
-          <EmptyState {...emptyState} action={emptyAction} />
+          <div className="space-y-2 text-sm" role="status">
+            <p className="font-semibold">{emptyState.title}</p>
+            <p className="text-tsure-border">{emptyState.description}</p>
+            {emptyState.steps?.length > 0 && (
+              <ol className="list-decimal space-y-1 pl-5 text-tsure-border">
+                {emptyState.steps.map((step) => <li key={step}>{step}</li>)}
+              </ol>
+            )}
+            {emptyAction}
+          </div>
         )}
       </div>
-    </Card>
+    </section>
   );
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import dayjs from 'dayjs';
-import { MessageSquare } from 'lucide-react';
+import { ChevronRight, MessageSquare } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useTeacherStatus } from '../hooks/useTeacherStatus';
 import { getDayPlans } from '../services/firestore/planService';
@@ -10,17 +10,13 @@ import { loadMateProfiles, acceptRequest } from '../services/firestore/mateServi
 import { subscribeMateSessions } from '../services/firestore/presenceService';
 import { flattenDayPlans } from '../utils/planUtils';
 import PageLayout from '../components/ui/PageLayout';
-import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import SectionTitle from '../components/ui/SectionTitle';
-import NavCard from '../components/ui/NavCard';
 import PlanCardList from '../components/PlanCardList';
 import StudyPresenceGrid from '../components/StudyPresenceGrid';
 import TodayStudySummary from '../components/TodayStudySummary';
-import MateList from '../components/MateList';
+import MateRequestsSheet from '../components/MateRequestsSheet';
 import LoadingOverlay from '../components/ui/LoadingOverlay';
-import { NAV_CARD_ICONS } from '../utils/navIcons';
-import { ChevronRight } from 'lucide-react';
 import AppIcon from '../components/ui/AppIcon';
 import { useUiFeedback } from '../contexts/UiFeedbackContext';
 import { isDemoMateEmail } from '../dev/demoMate';
@@ -44,6 +40,7 @@ export default function Home() {
 
   useEffect(() => {
     if (!email) return;
+    let cancelled = false;
     let unsub = () => {};
 
     const load = async () => {
@@ -58,6 +55,8 @@ export default function Home() {
             : getDayLogs(email, dateKey),
           loadMateProfiles(email),
         ]);
+
+        if (cancelled) return;
 
         setPlans(flattenDayPlans(dayPlans));
         setTodayLog({
@@ -77,15 +76,19 @@ export default function Home() {
           setActiveMates
         );
       } catch (err) {
+        if (cancelled) return;
         console.error('Home load error:', err);
         toast.error('データの読み込みに失敗しました。ページを再読み込みしてください。');
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     load();
-    return () => unsub();
+    return () => {
+      cancelled = true;
+      unsub();
+    };
   }, [email, dateKey, demoRevision, toast]);
 
   useEffect(() => {
@@ -106,14 +109,7 @@ export default function Home() {
     try {
       await acceptRequest(email, fromEmail);
       toast.success('連れ勉仲間になりました');
-      const mateState = await loadMateProfiles(email);
-      const hidden = mateState.hiddenRequests || [];
-      setPendingReceived(
-        (mateState.pendingReceived || [])
-          .filter((e) => !hidden.includes(e))
-          .map((e) => mateState.profiles[e])
-          .filter(Boolean)
-      );
+      setPendingReceived((users) => users.filter((user) => user.email !== fromEmail));
     } catch (err) {
       toast.error(err.message || '承認に失敗しました');
     }
@@ -129,7 +125,7 @@ export default function Home() {
             onDark
             action={
               activeMates.length > 0 ? (
-                <span className="text-sm text-tsure-on-primary/60 tabular-nums">
+                <span className="text-sm text-tsure-border tabular-nums">
                   {activeMates.length}人
                 </span>
               ) : null
@@ -156,55 +152,30 @@ export default function Home() {
           学習を始める
         </Button>
 
-        {pendingReceived.length > 0 && (
-          <Card>
-            <SectionTitle>連れ勉の申請</SectionTitle>
-            <MateList
-              users={pendingReceived}
-              actions={(u) => (
-                <Button size="sm" onClick={() => handleAccept(u.email)}>
-                  承認
-                </Button>
-              )}
-            />
-          </Card>
-        )}
+        <MateRequestsSheet users={pendingReceived} onAccept={handleAccept} />
 
         {!isTeacher && unreadFeedbackCount > 0 && (
-          <Card className="border-tsure-accent/40">
-            <SectionTitle
-              action={
-                <span className="text-sm font-bold text-tsure-accent tabular-nums">
-                  {unreadFeedbackCount}件
-                </span>
-              }
-            >
-              先生からのコメント
-            </SectionTitle>
-            <p className="text-sm text-tsure-primary mb-3">
-              未読のコメントがあります。内容を確認して返信できます。
-            </p>
-            <Button to="/feedback" variant="secondary" size="sm" className="inline-flex items-center gap-2">
+          <Button
+            to="/feedback"
+            variant="ghost"
+            size="sm"
+            className="w-full !justify-between gap-x-3 gap-y-1 flex-wrap border-y border-tsure-border/40 text-left"
+          >
+            <span className="flex items-center gap-2">
               <AppIcon icon={MessageSquare} size="sm" />
-              コメントを確認する
-            </Button>
-          </Card>
+              先生からのコメント
+              <span className="text-tsure-border tabular-nums">{unreadFeedbackCount}件</span>
+            </span>
+            <span>コメントを確認する</span>
+          </Button>
         )}
 
-        <div className="grid grid-cols-5 gap-2 w-full md:hidden">
-          <NavCard to="/pomodoro" icon={NAV_CARD_ICONS.timer} label="タイマー" />
-          <NavCard to="/studyplan" icon={NAV_CARD_ICONS.plan} label="計画" />
-          <NavCard to="/studyrecord" icon={NAV_CARD_ICONS.record} label="記録" />
-          <NavCard to="/turebenmate" icon={NAV_CARD_ICONS.mate} label="連れ勉" />
-          <NavCard to="/settings" icon={NAV_CARD_ICONS.settings} label="設定" />
-        </div>
-
-        <div className="space-y-4">
+        <div className="grid gap-4 md:grid-cols-2 md:gap-8">
           <TodayStudySummary
             totalMinutes={todayLog.totalMinutes}
             entries={todayLog.entries}
             emptyAction={
-              <Button to="/pomodoro" variant="secondary" size="sm">
+              <Button to="/pomodoro" variant="white" size="sm">
                 学習タイマーを開く
               </Button>
             }
@@ -213,9 +184,10 @@ export default function Home() {
           <section>
             <SectionTitle
               onDark
+              className="min-h-touch"
               action={
                 <Button to="/studyplan" variant="ghost" size="sm" className="inline-flex items-center gap-1">
-                  編集
+                  計画を見る
                   <AppIcon icon={ChevronRight} size="sm" />
                 </Button>
               }
@@ -224,6 +196,8 @@ export default function Home() {
             </SectionTitle>
             <PlanCardList
               entries={plans}
+              variant="list"
+              tone="dark"
               emptyState={HOME_PLAN_EMPTY}
               emptyAction={
                 <Button to="/studyplan" variant="white" size="sm">
