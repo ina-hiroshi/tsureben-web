@@ -19,14 +19,13 @@ export default function MateFilterToggleButton({
       onClick={onToggle}
       aria-expanded={open}
       aria-label={ariaLabel}
-      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-tsure-primary/35 bg-tsure-primary/15 text-xs font-semibold text-tsure-primary shadow-tsure-chip hover:bg-tsure-primary/25 active:bg-tsure-primary/30 transition shrink-0"
+      className={`inline-flex min-h-touch shrink-0 items-center space-x-1 rounded-lg px-2 text-xs font-semibold transition hover:bg-white/10 ${hasActive ? 'text-tsure-accent' : 'text-tsure-on-primary'}`}
     >
-      <AppIcon icon={ListFilter} size="sm" className="text-tsure-muted" />
+      <AppIcon icon={ListFilter} size="sm" />
       <span>{label}</span>
       <AppIcon
         icon={open ? ChevronUp : ChevronDown}
         size="sm"
-        className="text-tsure-muted"
       />
     </button>
   );
