@@ -64,7 +64,7 @@ function PasswordResetModal({ student, schoolName, onClose, onSuccess }) {
             <p>
               {student.grade}年{student.class}組 {student.number}番
             </p>
-            <p className="text-gray-500 break-all">{student.email}</p>
+            <p className="text-gray-700 break-all">{student.email}</p>
           </div>
           <div>
             <label className="block text-sm font-semibold text-[#5a3e28] mb-1">
@@ -80,7 +80,7 @@ function PasswordResetModal({ student, schoolName, onClose, onSuccess }) {
               required
               minLength={MIN_PASSWORD_LENGTH}
             />
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-gray-700 mt-1">
               リセット後、生徒はこのパスワードでログインし、初期設定画面（パスワード変更）で新しいパスワードを設定します。
             </p>
           </div>
@@ -267,14 +267,14 @@ export default function StudentManagementPanel({ schoolId, refreshKey = 0 }) {
             <tbody>
               {loading && (
                 <tr>
-                  <td colSpan={6} className="px-3 py-8 text-center text-gray-500">
+                  <td colSpan={6} className="px-3 py-8 text-center text-gray-700">
                     読み込み中...
                   </td>
                 </tr>
               )}
               {!loading && schoolId && filteredStudents.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-3 py-8 text-center text-gray-500">
+                  <td colSpan={6} className="px-3 py-8 text-center text-gray-700">
                     該当する生徒がいません
                   </td>
                 </tr>
@@ -296,7 +296,7 @@ export default function StudentManagementPanel({ schoolId, refreshKey = 0 }) {
                       <button
                         type="button"
                         onClick={() => setResetTarget(s)}
-                        className="text-sm bg-[#8f735a] text-white px-3 py-1.5 rounded hover:bg-[#a1866b] whitespace-nowrap"
+                        className="text-sm bg-[#765b43] text-white px-3 py-1.5 rounded hover:bg-[#80654d] whitespace-nowrap"
                       >
                         リセット
                       </button>

@@ -101,11 +101,11 @@ export default function StudentPickerPanel({
   }
 
   const filterLabelClass = sidebar ? '!text-tsure-on-primary/80' : '';
-  const countClass = sidebar ? 'text-tsure-on-primary/60' : 'text-tsure-muted';
+  const countClass = sidebar ? 'text-tsure-border' : 'text-tsure-muted';
   const listShellClass = sidebar
     ? 'flex-1 min-h-0 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch]'
     : 'flex-1 min-h-0 overflow-y-auto overscroll-y-contain border border-tsure-border rounded-xl bg-white [-webkit-overflow-scrolling:touch]';
-  const loadingTextClass = sidebar ? 'text-tsure-on-primary/60' : 'text-tsure-muted';
+  const loadingTextClass = sidebar ? 'text-tsure-border' : 'text-tsure-muted';
   const filterShellClass = sidebar
     ? 'grid grid-cols-2 gap-1.5 shrink-0 pt-1'
     : 'grid grid-cols-2 gap-2 shrink-0';
@@ -115,14 +115,14 @@ export default function StudentPickerPanel({
       {sidebar && (
         <div className="shrink-0 flex items-baseline justify-between gap-2 px-0.5 pt-1">
           <p className="text-xs font-semibold text-tsure-on-primary/85">生徒一覧</p>
-          <p className={`text-[11px] tabular-nums shrink-0 ${countClass}`}>
+          <p className={`text-xs tabular-nums shrink-0 ${countClass}`}>
             {loading
               ? '…'
               : `${filteredStudents.length}件${
                   filteredStudents.length !== students.length ? `/${students.length}` : ''
                 }`}
             {!loading && isLivePage && studyingInViewCount > 0 && (
-              <span className="ml-1 text-tsure-live font-semibold">· {studyingInViewCount}人</span>
+              <span className="ml-1 text-tsure-accent font-semibold">· {studyingInViewCount}人</span>
             )}
           </p>
         </div>
@@ -185,7 +185,7 @@ export default function StudentPickerPanel({
         )}
         {!loading && filteredStudents.length === 0 && (
           sidebar ? (
-            <p className="text-sm text-tsure-on-primary/60 text-center py-8 px-2">
+            <p className="text-sm text-tsure-border text-center py-8 px-2">
               生徒が見つかりません
             </p>
           ) : (
@@ -208,14 +208,14 @@ export default function StudentPickerPanel({
                     className={`w-full text-left transition rounded-lg ${
                       sidebar
                         ? `px-2.5 py-2 ${active
-                          ? 'bg-white border-l-4 border-tsure-accent shadow-tsure-raised ring-1 ring-white/30'
+                          ? 'bg-white shadow-tsure-raised ring-1 ring-white/30'
                           : isStudying
-                            ? 'bg-tsure-surface border-l-4 border-tsure-live shadow-tsure-chip ring-1 ring-tsure-live/20'
+                            ? 'bg-tsure-surface shadow-tsure-chip ring-1 ring-tsure-live/20'
                             : 'bg-tsure-surface/90 hover:bg-tsure-surface hover:ring-1 hover:ring-inset hover:ring-tsure-border'}`
                         : `px-3 py-3 ${active
                           ? 'border-l-4 border-tsure-primary bg-white'
                           : isStudying
-                            ? 'border-l-4 border-tsure-live bg-white'
+                            ? 'bg-white'
                             : 'bg-white hover:ring-1 hover:ring-inset hover:ring-tsure-border'}`
                     }`}
                   >
@@ -230,8 +230,8 @@ export default function StudentPickerPanel({
                         {student.name || '—'}
                       </p>
                       {isStudying && (
-                        <span className="inline-flex items-center gap-1 shrink-0 text-[10px] font-semibold text-tsure-live">
-                          <AppIcon icon={Radio} size="xs" />
+                        <span className="inline-flex items-center gap-1 shrink-0 whitespace-nowrap text-xs font-bold text-tsure-primary">
+                          <AppIcon icon={Radio} size="xs" className="text-tsure-live" />
                           学習中
                         </span>
                       )}
@@ -239,7 +239,7 @@ export default function StudentPickerPanel({
                     <p className="text-xs text-tsure-muted mt-0.5">
                       {student.grade}年{student.class}組 {student.number}番
                       {sidebar && active && (
-                        <span className="ml-2 text-[10px] font-semibold text-tsure-accent">
+                        <span className="ml-2 text-xs font-semibold text-tsure-primary">
                           選択中
                         </span>
                       )}

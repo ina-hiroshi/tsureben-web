@@ -121,7 +121,7 @@ export default function TeacherLivePresencePage() {
           onDark
           action={
             filteredUsers.length > 0 ? (
-              <span className="text-sm text-tsure-on-primary/60 tabular-nums">
+              <span className="text-sm text-tsure-border tabular-nums">
                 {filteredUsers.length}人
               </span>
             ) : null
@@ -135,7 +135,7 @@ export default function TeacherLivePresencePage() {
         )}
 
         {hasStudentFilter && (
-          <p className="text-xs text-tsure-on-primary/60">
+          <p className="text-xs text-tsure-border">
             サイドバーの条件で表示中
             {filterSummary ? `: ${filterSummary}` : ''}
           </p>

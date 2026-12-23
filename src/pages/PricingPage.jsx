@@ -110,7 +110,7 @@ export default function PricingPage() {
                 placeholder="admin@example.ed.jp"
                 required
               />
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-gray-700 mt-1">
                 Checkout と同じアドレスで、完了後に Google 教員ログインしてください。
               </p>
             </div>

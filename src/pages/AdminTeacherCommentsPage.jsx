@@ -30,7 +30,7 @@ export default function AdminTeacherCommentsPage() {
       <div className="space-y-4 pb-8">
         <Link
           to="/admin"
-          className="inline-flex items-center gap-1.5 text-sm text-[#5a3e28] hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm text-tsure-on-primary hover:underline"
         >
           <AppIcon icon={ArrowLeft} size="sm" />
           管理に戻る
