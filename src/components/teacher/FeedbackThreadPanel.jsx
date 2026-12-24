@@ -309,7 +309,7 @@ export default function FeedbackThreadPanel({
 
   if (isFlatStudent) {
     return (
-      <div className="flex flex-col min-h-[min(32rem,70vh)] lg:min-h-0">
+      <div className="flex flex-col min-h-[min(32rem,70vh)] supports-[height:1dvh]:min-h-[min(32rem,70dvh)] lg:min-h-0">
         <div className="flex-1 overflow-y-auto min-h-0 -mx-1 px-1 pb-3">
           {messageList}
         </div>
